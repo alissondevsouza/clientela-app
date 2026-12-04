@@ -106,9 +106,11 @@ export function CartSheet() {
       <div className="my-3 rounded-[16px] bg-catalog-olive px-4 py-[14px] text-[13px] text-white">
         Total do pedido
         <b className="block text-[24px]">{formatBRL(totals.totalCents)}</b>
-        <span className="text-catalog-cream">
-          Você economiza {formatBRL(totals.savingsCents)} nos kits
-        </span>
+        {totals.savingsCents > 0 ? (
+          <span className="text-catalog-cream">
+            Você economiza {formatBRL(totals.savingsCents)} nos kits
+          </span>
+        ) : null}
       </div>
       {whatsappUrl ? (
         <a

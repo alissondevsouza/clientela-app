@@ -42,7 +42,7 @@ export type GiftKit = {
   name: string;
   image: GiftImage;
   priceCents: number;
-  originalPriceCents: number;
+  originalPriceCents?: number;
   items: readonly string[];
   categories: readonly GiftCategoryId[];
   tag?: string;
@@ -51,7 +51,12 @@ export type GiftKit = {
   picks?: readonly GiftPick[];
 };
 
-export type BudgetFilterId = "all" | "up-to-100" | "100-to-150" | "above-150";
+export type BudgetFilterId =
+  | "all"
+  | "up-to-80"
+  | "80-to-100"
+  | "100-to-150"
+  | "above-150";
 export type CategoryFilterId = "all" | GiftCategoryId;
 
 export type BudgetFilter = { id: BudgetFilterId; label: string };
@@ -184,8 +189,89 @@ export const FRAGRANCES = [
 export const SKIN_TYPES = ["Pele mista/oleosa", "Pele normal/seca"] as const;
 
 const FRAGRANCE_NOTE = "Sob encomenda";
+const GIFT_WRAP_ITEM = "Embalagem de presente";
+const LIMITED_EDITION_TAG = "EDIÇÃO LIMITADA";
 
 export const GIFT_KITS: readonly GiftKit[] = [
+  {
+    id: "minienc",
+    name: "Mini Encanto",
+    image: kitImage("minienc", KIT_IMAGE_HEIGHT_WIDE),
+    priceCents: 4290,
+    items: ["Modern Charm Deo Colônia 10 ml", GIFT_WRAP_ITEM],
+    categories: ["fragrance", "for-her"],
+    tag: LIMITED_EDITION_TAG,
+  },
+  {
+    id: "minimag",
+    name: "Mini Magnético",
+    image: kitImage("minimag", KIT_IMAGE_HEIGHT_WIDE),
+    priceCents: 4290,
+    items: ["Magnetic Passion Edge Deo Parfum 10 ml", GIFT_WRAP_ITEM],
+    categories: ["fragrance", "for-him"],
+    tag: LIMITED_EDITION_TAG,
+  },
+  {
+    id: "corpo",
+    name: "Corpo Perfumado",
+    image: kitImage("corpo", KIT_IMAGE_HEIGHT_WIDE),
+    priceCents: 4490,
+    items: ["Hidratante Desodorante Corporal 200 g", GIFT_WRAP_ITEM],
+    categories: ["skincare"],
+    select: { label: "Fragrância", options: FRAGRANCES },
+  },
+  {
+    id: "maos",
+    name: "Mãos de Seda",
+    image: kitImage("maos", KIT_IMAGE_HEIGHT_WIDE),
+    priceCents: 4890,
+    items: ["Deo Hidratante para as Mãos 85 g", GIFT_WRAP_ITEM],
+    categories: ["skincare"],
+    select: {
+      label: "Versão",
+      options: ["Satin Hands Citrus", "Satin Hands sem fragrância"],
+    },
+  },
+  {
+    id: "beijo",
+    name: "Beijo Cremoso",
+    image: kitImage("beijo", KIT_IMAGE_HEIGHT_WIDE),
+    priceCents: 5790,
+    items: ["Batom Cremoso", GIFT_WRAP_ITEM],
+    categories: ["makeup"],
+    picks: [{ label: "Cor do batom", swatches: CREAMY_LIPSTICK_SWATCHES }],
+  },
+  {
+    id: "matte",
+    name: "Boca Matte",
+    image: kitImage("matte", KIT_IMAGE_HEIGHT_WIDE),
+    priceCents: 6190,
+    items: ["Batom Matte", GIFT_WRAP_ITEM],
+    categories: ["makeup"],
+    picks: [{ label: "Cor do batom", swatches: MATTE_NUDE_LIPSTICK_SWATCHES }],
+  },
+  {
+    id: "delin",
+    name: "Olhar Delineado",
+    image: kitImage("delin", KIT_IMAGE_HEIGHT_WIDE),
+    priceCents: 7180,
+    items: ["Lápis para os Olhos At Play", "Lápis Duo de Sobrancelha At Play"],
+    categories: ["makeup"],
+    picks: [
+      { label: "Lápis de olhos", swatches: EYE_PENCIL_SWATCHES },
+      { label: "Lápis duo de sobrancelha", swatches: BROW_PENCIL_SWATCHES },
+    ],
+  },
+  {
+    id: "miniolhar",
+    name: "Mini + Olhar",
+    image: kitImage("miniolhar", KIT_IMAGE_HEIGHT_WIDE),
+    priceCents: 7880,
+    items: ["Modern Charm Deo Colônia 10 ml", "Lápis para os Olhos At Play"],
+    categories: ["fragrance", "makeup", "for-her"],
+    tag: LIMITED_EDITION_TAG,
+    picks: [{ label: "Lápis de olhos", swatches: EYE_PENCIL_SWATCHES }],
+  },
   {
     id: "mimo",
     name: "Mimo de Natal",
@@ -451,7 +537,8 @@ export const GIFT_KITS: readonly GiftKit[] = [
 
 export const BUDGET_FILTERS: readonly BudgetFilter[] = [
   { id: "all", label: "Todos" },
-  { id: "up-to-100", label: "Até R$ 100" },
+  { id: "up-to-80", label: "Até R$ 80" },
+  { id: "80-to-100", label: "R$ 80 a R$ 100" },
   { id: "100-to-150", label: "R$ 100 a R$ 150" },
   { id: "above-150", label: "Acima de R$ 150" },
 ];
@@ -475,13 +562,13 @@ export const COLOR_GUIDE_SECTIONS: readonly ColorGuideSection[] = [
   {
     id: "creamy-lipstick",
     title: "Batom Cremoso",
-    subtitle: "Carinho Especial",
+    subtitle: "Beijo Cremoso · Carinho Especial",
     swatches: CREAMY_LIPSTICK_SWATCHES,
   },
   {
     id: "matte-nude-lipstick",
     title: "Batom Matte Nude",
-    subtitle: "Boca de Diva",
+    subtitle: "Boca Matte · Boca de Diva",
     swatches: MATTE_NUDE_LIPSTICK_SWATCHES,
   },
   {
@@ -499,13 +586,13 @@ export const COLOR_GUIDE_SECTIONS: readonly ColorGuideSection[] = [
   {
     id: "eye-pencil",
     title: "Lápis para os Olhos At Play",
-    subtitle: "Olhar Poderoso",
+    subtitle: "Olhar Delineado · Mini + Olhar · Olhar Poderoso",
     swatches: EYE_PENCIL_SWATCHES,
   },
   {
     id: "brow-pencil",
     title: "Lápis Duo de Sobrancelha At Play",
-    subtitle: "Olhar Poderoso",
+    subtitle: "Olhar Delineado · Olhar Poderoso",
     swatches: BROW_PENCIL_SWATCHES,
   },
 ];
@@ -542,6 +629,7 @@ export const GIFT_CATALOG_CONTENT = {
     title: "Qual presente combina?",
     subtitle: "Encontre o mimo perfeito para cada orçamento",
     emptyMessage: "Nenhum presente nessa combinação. Tente outro filtro.",
+    noDiscountLabel: "Preço de Natal",
   },
   colorGuide: {
     title: "Guia de cores",

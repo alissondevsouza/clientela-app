@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { GiftKit } from "@/content/gift-catalog";
+import { GIFT_CATALOG_CONTENT, type GiftKit } from "@/content/gift-catalog";
 import { formatBRL } from "@/lib/format";
 import { useCart } from "./cart-provider";
 import { ColorPickerSheet } from "./color-picker-sheet";
@@ -107,10 +107,18 @@ export function KitCard({ kit }: KitCardProps) {
             {formatBRL(kit.priceCents)}
           </div>
           <div className="text-[11px] leading-[1.35]">
-            <s className="block">de {formatBRL(kit.originalPriceCents)}</s>
-            <b className="font-semibold text-catalog-gold-dark">
-              economize {formatBRL(kit.originalPriceCents - kit.priceCents)}
-            </b>
+            {kit.originalPriceCents === undefined ? (
+              <b className="font-semibold text-catalog-gold-dark">
+                {GIFT_CATALOG_CONTENT.catalogSection.noDiscountLabel}
+              </b>
+            ) : (
+              <>
+                <s className="block">de {formatBRL(kit.originalPriceCents)}</s>
+                <b className="font-semibold text-catalog-gold-dark">
+                  economize {formatBRL(kit.originalPriceCents - kit.priceCents)}
+                </b>
+              </>
+            )}
           </div>
         </div>
         <button

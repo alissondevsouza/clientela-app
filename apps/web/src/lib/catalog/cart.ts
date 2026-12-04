@@ -141,7 +141,9 @@ export function cartTotals(cart: Cart, kits: readonly GiftKit[]): CartTotals {
     }
     itemCount += line.quantity;
     totalCents += kit.priceCents * line.quantity;
-    savingsCents += (kit.originalPriceCents - kit.priceCents) * line.quantity;
+    if (kit.originalPriceCents !== undefined) {
+      savingsCents += (kit.originalPriceCents - kit.priceCents) * line.quantity;
+    }
   }
 
   return { itemCount, totalCents, savingsCents };

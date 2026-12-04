@@ -9,6 +9,7 @@ export type KitFilters = {
   category: CategoryFilterId;
 };
 
+const ENTRY_BUDGET_LIMIT_CENTS = 8_000;
 const LOW_BUDGET_LIMIT_CENTS = 10_000;
 const MID_BUDGET_LIMIT_CENTS = 15_000;
 
@@ -16,8 +17,13 @@ function matchesBudget(priceCents: number, budget: BudgetFilterId): boolean {
   switch (budget) {
     case "all":
       return true;
-    case "up-to-100":
-      return priceCents <= LOW_BUDGET_LIMIT_CENTS;
+    case "up-to-80":
+      return priceCents <= ENTRY_BUDGET_LIMIT_CENTS;
+    case "80-to-100":
+      return (
+        priceCents > ENTRY_BUDGET_LIMIT_CENTS &&
+        priceCents <= LOW_BUDGET_LIMIT_CENTS
+      );
     case "100-to-150":
       return (
         priceCents > LOW_BUDGET_LIMIT_CENTS &&
