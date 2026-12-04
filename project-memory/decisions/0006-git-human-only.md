@@ -1,6 +1,6 @@
 # ADR-0006 — Operações git de escrita exclusivas do humano
 
-- **Status**: Aceito
+- **Status**: Aceito (emendado pelo [ADR-0030](./0030-agents-may-commit.md): `commit` na branch de trabalho liberado ao agente do Claude Code)
 - **Data**: 2026-07-16
 
 ## Contexto

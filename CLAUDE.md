@@ -27,7 +27,7 @@ Artefatos de trabalho em `specs/{slug}/` a partir de `specs/_templates/` (format
 
 ## Rules (contrato de qualidade — todo código deve cumprir)
 
-- `.claude/rules/workflow/` — roteamento de fluxo, formato de specs, git (`git-workflow.md` + ADR-0006: **todo git de escrita é do humano** — sem commit/push/PR/merge; agente só cria branch de trabalho e entrega handoff com mensagem de commit sugerida).
+- `.claude/rules/workflow/` — roteamento de fluxo, formato de specs, git (`git-workflow.md` + ADR-0006/0030: agente trabalha em branch própria e **pode commitar nela**; **publicar a branch, PR e merge são do humano**; handoff com os hashes dos commits).
 - `.claude/rules/typescript/` — `core.md` (tipagem/estilo), `api.md` (Elysia, camadas), `web.md` (Next.js, mobile-first), `database.md` (Drizzle/Postgres), `testing.md` (Vitest/Testcontainers).
 - `.claude/rules/security.md` — segredos, auth, LGPD.
 

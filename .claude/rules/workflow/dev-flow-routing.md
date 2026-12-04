@@ -24,4 +24,4 @@ Trivial = **todas** as condições: ≤ 3 arquivos afetados · causa raiz identi
 
 - Consultar `project-memory/` antes de decidir; registrar decisões duráveis como ADR.
 - Seguir as rules de `.claude/rules/typescript/*`, `git-workflow.md` e `security.md`.
-- Nenhuma operação git de escrita (commit, push, merge, PR…) — todo git é do humano; agente só cria a branch de trabalho (ADR-0006, `git-workflow.md`).
+- Git: agente cria a branch de trabalho e pode commitar nela (ADR-0030); push, PR e merge são do humano (`git-workflow.md`).
