@@ -23,6 +23,7 @@ const mimo = kitById("mimo");
 const boca = kitById("boca");
 const encanto = kitById("encanto");
 const toque = kitById("toque");
+const minienc = kitById("minienc");
 const RED = { "Cor do batom": "Red Alert" };
 const PEACH = { "Cor do batom": "Peach Party" };
 
@@ -70,6 +71,22 @@ describe("addKit", () => {
       status: "missing",
       optionLabel: "Fragrância",
     });
+  });
+
+  it("kit novo sem opções (sem preço 'de') adiciona com seleção vazia", () => {
+    expect(mustAdd([], minienc, {})).toEqual([
+      { kitId: "minienc", selections: {}, quantity: 1 },
+    ]);
+  });
+
+  it("kit novo com cor exige a escolha antes de adicionar", () => {
+    expect(addKit([], kitById("matte"), {})).toEqual({
+      status: "missing",
+      optionLabel: "Cor do batom",
+    });
+    expect(
+      addKit([], kitById("maos"), { Versão: "Satin Hands sem fragrância" }),
+    ).toMatchObject({ status: "added" });
   });
 
   it("kit sem opções adiciona com seleção vazia", () => {
@@ -201,6 +218,31 @@ describe("cartTotals", () => {
     expect(totals.savingsCents).toBe((4990 - 3990) * 3 + (10680 - 8990) * 2);
     expect(totals.totalCents).toBe(3990 * 3 + 8990 * 2);
     expect(totals.itemCount).toBe(5);
+  });
+
+  it("kit sem preço 'de' soma no total e não conta na economia", () => {
+    const totals = cartTotals(
+      [
+        { kitId: "minienc", selections: {}, quantity: 2 },
+        { kitId: "mimo", selections: RED, quantity: 1 },
+      ],
+      GIFT_KITS,
+    );
+    expect(totals.totalCents).toBe(4290 * 2 + 3990);
+    expect(totals.savingsCents).toBe(4990 - 3990);
+    expect(totals.itemCount).toBe(3);
+  });
+
+  it("carrinho só com kits sem preço 'de' tem economia zero", () => {
+    const totals = cartTotals(
+      [{ kitId: "minienc", selections: {}, quantity: 3 }],
+      GIFT_KITS,
+    );
+    expect(totals).toEqual({
+      itemCount: 3,
+      totalCents: 4290 * 3,
+      savingsCents: 0,
+    });
   });
 
   it("pedido vazio zera tudo e kit desconhecido é ignorado", () => {

@@ -21,6 +21,28 @@ import {
   type Swatch,
 } from "./gift-catalog";
 
+const NEW_KIT_IDS = [
+  "minienc",
+  "minimag",
+  "corpo",
+  "maos",
+  "beijo",
+  "matte",
+  "delin",
+  "miniolhar",
+] as const;
+
+const NEW_KIT_PRICES: readonly (readonly [string, number])[] = [
+  ["minienc", 4290],
+  ["minimag", 4290],
+  ["corpo", 4490],
+  ["maos", 4890],
+  ["beijo", 5790],
+  ["matte", 6190],
+  ["delin", 7180],
+  ["miniolhar", 7880],
+];
+
 const EXPECTED_PRICES: readonly (readonly [string, number, number])[] = [
   ["mimo", 3990, 4990],
   ["dupla", 7990, 8980],
@@ -66,15 +88,16 @@ const allSwatches: readonly Swatch[] = COLOR_GUIDE_SECTIONS.flatMap(
 );
 
 describe("gift-catalog: kits", () => {
-  it("tem 23 kits com ids únicos, na ordem da referência", () => {
-    expect(GIFT_KITS).toHaveLength(23);
-    expect(new Set(GIFT_KITS.map((kit) => kit.id)).size).toBe(23);
-    expect(GIFT_KITS.map((kit) => kit.id)).toEqual(
-      EXPECTED_PRICES.map(([id]) => id),
-    );
+  it("tem 31 kits com ids únicos: 8 novos primeiro, depois os 23 antigos", () => {
+    expect(GIFT_KITS).toHaveLength(31);
+    expect(new Set(GIFT_KITS.map((kit) => kit.id)).size).toBe(31);
+    expect(GIFT_KITS.map((kit) => kit.id)).toEqual([
+      ...NEW_KIT_IDS,
+      ...EXPECTED_PRICES.map(([id]) => id),
+    ]);
   });
 
-  it("preços batem com a referência, em centavos inteiros", () => {
+  it("os 23 kits antigos mantêm preços 'por' e 'de'", () => {
     for (const [id, price, original] of EXPECTED_PRICES) {
       const kit = kitById(id);
       expect(kit.priceCents).toBe(price);
@@ -82,12 +105,140 @@ describe("gift-catalog: kits", () => {
     }
   });
 
-  it("todo preço é inteiro > 0 e o preço 'de' é maior que o 'por'", () => {
+  it("preços dos kits novos batem com a referência e não têm preço 'de'", () => {
+    for (const [id, price] of NEW_KIT_PRICES) {
+      const kit = kitById(id);
+      expect(kit.priceCents).toBe(price);
+      expect(kit.originalPriceCents).toBeUndefined();
+      expect(kit.note).toBeUndefined();
+    }
+  });
+
+  it("todo preço é inteiro > 0 e, quando existe, o 'de' é inteiro e maior que o 'por'", () => {
     for (const kit of GIFT_KITS) {
       expect(Number.isInteger(kit.priceCents)).toBe(true);
-      expect(Number.isInteger(kit.originalPriceCents)).toBe(true);
       expect(kit.priceCents).toBeGreaterThan(0);
+      if (kit.originalPriceCents === undefined) {
+        continue;
+      }
+      expect(Number.isInteger(kit.originalPriceCents)).toBe(true);
       expect(kit.originalPriceCents).toBeGreaterThan(kit.priceCents);
+    }
+  });
+
+  it("kits novos: nome, itens, categorias e etiqueta batem com a referência", () => {
+    const expected = [
+      [
+        "minienc",
+        "Mini Encanto",
+        ["Modern Charm Deo Colônia 10 ml", "Embalagem de presente"],
+        ["fragrance", "for-her"],
+        "EDIÇÃO LIMITADA",
+      ],
+      [
+        "minimag",
+        "Mini Magnético",
+        ["Magnetic Passion Edge Deo Parfum 10 ml", "Embalagem de presente"],
+        ["fragrance", "for-him"],
+        "EDIÇÃO LIMITADA",
+      ],
+      [
+        "corpo",
+        "Corpo Perfumado",
+        ["Hidratante Desodorante Corporal 200 g", "Embalagem de presente"],
+        ["skincare"],
+        undefined,
+      ],
+      [
+        "maos",
+        "Mãos de Seda",
+        ["Deo Hidratante para as Mãos 85 g", "Embalagem de presente"],
+        ["skincare"],
+        undefined,
+      ],
+      [
+        "beijo",
+        "Beijo Cremoso",
+        ["Batom Cremoso", "Embalagem de presente"],
+        ["makeup"],
+        undefined,
+      ],
+      [
+        "matte",
+        "Boca Matte",
+        ["Batom Matte", "Embalagem de presente"],
+        ["makeup"],
+        undefined,
+      ],
+      [
+        "delin",
+        "Olhar Delineado",
+        ["Lápis para os Olhos At Play", "Lápis Duo de Sobrancelha At Play"],
+        ["makeup"],
+        undefined,
+      ],
+      [
+        "miniolhar",
+        "Mini + Olhar",
+        ["Modern Charm Deo Colônia 10 ml", "Lápis para os Olhos At Play"],
+        ["fragrance", "makeup", "for-her"],
+        "EDIÇÃO LIMITADA",
+      ],
+    ] as const;
+    for (const [id, name, items, categories, tag] of expected) {
+      const kit = kitById(id);
+      expect(kit.name).toBe(name);
+      expect(kit.items).toEqual(items);
+      expect(kit.categories).toEqual(categories);
+      expect(kit.tag).toBe(tag);
+    }
+  });
+
+  it("kits novos: opções select e de cor usam as paletas existentes", () => {
+    expect(kitById("minienc").select).toBeUndefined();
+    expect(kitById("minienc").picks).toBeUndefined();
+    expect(kitById("minimag").select).toBeUndefined();
+    expect(kitById("minimag").picks).toBeUndefined();
+    expect(kitById("corpo").select).toEqual({
+      label: "Fragrância",
+      options: [...FRAGRANCES],
+    });
+    expect(kitById("maos").select).toEqual({
+      label: "Versão",
+      options: ["Satin Hands Citrus", "Satin Hands sem fragrância"],
+    });
+    expect(kitById("beijo").picks).toEqual([
+      { label: "Cor do batom", swatches: CREAMY_LIPSTICK_SWATCHES },
+    ]);
+    expect(kitById("beijo").picks?.[0]?.swatches).toBe(
+      CREAMY_LIPSTICK_SWATCHES,
+    );
+    expect(kitById("matte").picks?.map((pick) => pick.label)).toEqual([
+      "Cor do batom",
+    ]);
+    expect(kitById("matte").picks?.[0]?.swatches).toBe(
+      MATTE_NUDE_LIPSTICK_SWATCHES,
+    );
+    expect(kitById("delin").picks?.map((pick) => pick.label)).toEqual([
+      "Lápis de olhos",
+      "Lápis duo de sobrancelha",
+    ]);
+    expect(kitById("delin").picks?.[0]?.swatches).toBe(EYE_PENCIL_SWATCHES);
+    expect(kitById("delin").picks?.[1]?.swatches).toBe(BROW_PENCIL_SWATCHES);
+    expect(kitById("miniolhar").picks?.map((pick) => pick.label)).toEqual([
+      "Lápis de olhos",
+    ]);
+    expect(kitById("miniolhar").picks?.[0]?.swatches).toBe(EYE_PENCIL_SWATCHES);
+    expect(kitById("miniolhar").select).toBeUndefined();
+  });
+
+  it("fotos dos kits novos são 900×552 em /catalog/img", () => {
+    for (const id of NEW_KIT_IDS) {
+      expect(kitById(id).image).toEqual({
+        src: `/catalog/img/${id}.jpg`,
+        width: 900,
+        height: 552,
+      });
     }
   });
 
@@ -222,18 +373,30 @@ describe("gift-catalog: paletas e guia de cores", () => {
     });
   });
 
-  it("o guia tem as 7 seções com título e subtítulo da referência", () => {
+  it("o guia tem as 7 seções com título e subtítulo da spec", () => {
     expect(
       COLOR_GUIDE_SECTIONS.map((section) => [section.title, section.subtitle]),
     ).toEqual([
       ["Batom Líquido Matte At Play", "Mimo de Natal · Dupla Encantadora"],
-      ["Batom Cremoso", "Carinho Especial"],
-      ["Batom Matte Nude", "Boca de Diva"],
+      ["Batom Cremoso", "Beijo Cremoso · Carinho Especial"],
+      ["Batom Matte Nude", "Boca Matte · Boca de Diva"],
       ["Lápis Labial Nude", "Boca de Diva"],
       ["Brilho Labial Unlimited", "Lábios de Luxo"],
-      ["Lápis para os Olhos At Play", "Olhar Poderoso"],
-      ["Lápis Duo de Sobrancelha At Play", "Olhar Poderoso"],
+      [
+        "Lápis para os Olhos At Play",
+        "Olhar Delineado · Mini + Olhar · Olhar Poderoso",
+      ],
+      ["Lápis Duo de Sobrancelha At Play", "Olhar Delineado · Olhar Poderoso"],
     ]);
+  });
+
+  it("subtítulo de cada seção lista os kits que usam a paleta, na ordem do catálogo", () => {
+    for (const section of COLOR_GUIDE_SECTIONS) {
+      const names = GIFT_KITS.filter((kit) =>
+        (kit.picks ?? []).some((pick) => pick.swatches === section.swatches),
+      ).map((kit) => kit.name);
+      expect(section.subtitle, section.title).toBe(names.join(" · "));
+    }
   });
 
   it("amostras do guia usam a mesma paleta dos kits", () => {
@@ -250,7 +413,8 @@ describe("gift-catalog: filtros e textos", () => {
   it("filtros de orçamento e categoria batem com a referência", () => {
     expect(BUDGET_FILTERS.map((filter) => filter.label)).toEqual([
       "Todos",
-      "Até R$ 100",
+      "Até R$ 80",
+      "R$ 80 a R$ 100",
       "R$ 100 a R$ 150",
       "Acima de R$ 150",
     ]);
@@ -276,6 +440,7 @@ describe("gift-catalog: filtros e textos", () => {
     expect(content.about.title).toBe("Olá, eu sou a Laís!");
     expect(content.about.pills).toHaveLength(3);
     expect(content.catalogSection.title).toBe("Qual presente combina?");
+    expect(content.catalogSection.noDiscountLabel).toBe("Preço de Natal");
     expect(content.catalogSection.emptyMessage).toBe(
       "Nenhum presente nessa combinação. Tente outro filtro.",
     );

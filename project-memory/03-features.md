@@ -11,7 +11,7 @@ Página profissional pública, com intenção de venda e captação.
 - [ ] **Apresentação da consultora** — foto, história, forma de atendimento.
 - [ ] **CTA principal: botão WhatsApp** — link `wa.me` com mensagem pré-preenchida. A venda fecha no WhatsApp; o site direciona.
 - [ ] **Catálogo de destaque** — cards de produto (foto, nome, preço) com botão "Pedir pelo WhatsApp" que pré-preenche a mensagem com o nome do produto (rastreia qual produto gerou o contato).
-- [x] **Catálogo público com carrinho (`/catalogo`)** — página de campanha enviada às clientes: filtros por orçamento e categoria, escolha de cor/fragrância, pedido no navegador e envio formatado para o WhatsApp da consultora. Conteúdo estático; não registra nada no CRM (ADR-0029, LP-15).
+- [x] **Catálogo público com carrinho (`/catalogo`)** — página de campanha enviada às clientes: filtros por orçamento e categoria, escolha de cor/fragrância, pedido no navegador e envio formatado para o WhatsApp da consultora. Conteúdo estático; não registra nada no CRM (ADR-0029, LP-15). Produtos atualizados em 2026-12-04 (LP-16): 31 kits, preço "de" opcional e 5 faixas de orçamento.
 - [ ] **Captura de leads** — formulário (nome, WhatsApp, interesse) com **isca de conversão** (ex.: análise de pele gratuita, desconto na primeira compra, catálogo do mês). Consentimento LGPD.
 - [ ] **Prova social** — depoimentos de clientes.
 - [ ] SEO básico, mobile-first, página rápida.

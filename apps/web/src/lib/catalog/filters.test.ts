@@ -26,11 +26,13 @@ const ids = (kits: readonly GiftKit[]) => kits.map((k) => k.id);
 
 describe("filterKits: orçamento", () => {
   const kits = [
-    kit("a-9999", 9999),
-    kit("b-10000", 10000),
-    kit("c-10001", 10001),
-    kit("d-15000", 15000),
-    kit("e-15001", 15001),
+    kit("a-7999", 7999),
+    kit("b-8000", 8000),
+    kit("c-8001", 8001),
+    kit("d-10000", 10000),
+    kit("e-10001", 10001),
+    kit("f-15000", 15000),
+    kit("g-15001", 15001),
   ];
 
   it("'Todos' não filtra", () => {
@@ -39,22 +41,28 @@ describe("filterKits: orçamento", () => {
     );
   });
 
-  it("'Até R$ 100' inclui exatamente 10000", () => {
+  it("'Até R$ 80' inclui exatamente 8000", () => {
     expect(
-      ids(filterKits(kits, { budget: "up-to-100", category: "all" })),
-    ).toEqual(["a-9999", "b-10000"]);
+      ids(filterKits(kits, { budget: "up-to-80", category: "all" })),
+    ).toEqual(["a-7999", "b-8000"]);
   });
 
-  it("'R$ 100 a R$ 150' exclui 10000 e inclui 15000", () => {
+  it("'R$ 80 a R$ 100' exclui 8000 e inclui 8001 e 10000", () => {
+    expect(
+      ids(filterKits(kits, { budget: "80-to-100", category: "all" })),
+    ).toEqual(["c-8001", "d-10000"]);
+  });
+
+  it("'R$ 100 a R$ 150' exclui 10000 e inclui 10001 e 15000", () => {
     expect(
       ids(filterKits(kits, { budget: "100-to-150", category: "all" })),
-    ).toEqual(["c-10001", "d-15000"]);
+    ).toEqual(["e-10001", "f-15000"]);
   });
 
   it("'Acima de R$ 150' exclui 15000", () => {
     expect(
       ids(filterKits(kits, { budget: "above-150", category: "all" })),
-    ).toEqual(["e-15001"]);
+    ).toEqual(["g-15001"]);
   });
 });
 
@@ -92,7 +100,7 @@ describe("filterKits: categoria e combinação", () => {
 
   it("combinação sem resultado devolve lista vazia", () => {
     expect(
-      filterKits(kits, { budget: "up-to-100", category: "for-her" }),
+      filterKits(kits, { budget: "up-to-80", category: "for-her" }),
     ).toEqual([]);
   });
 
@@ -104,10 +112,27 @@ describe("filterKits: categoria e combinação", () => {
 });
 
 describe("filterKits: catálogo real", () => {
-  it("sem filtros devolve os 23 kits", () => {
+  it("sem filtros devolve os 31 kits", () => {
     expect(
       filterKits(GIFT_KITS, { budget: "all", category: "all" }),
-    ).toHaveLength(23);
+    ).toHaveLength(31);
+  });
+
+  it("'Até R$ 80' devolve os 8 kits novos e os dois mais baratos antigos", () => {
+    expect(
+      ids(filterKits(GIFT_KITS, { budget: "up-to-80", category: "all" })),
+    ).toEqual([
+      "minienc",
+      "minimag",
+      "corpo",
+      "maos",
+      "beijo",
+      "matte",
+      "delin",
+      "miniolhar",
+      "mimo",
+      "dupla",
+    ]);
   });
 
   it("'Acima de R$ 150' + 'Para ele' devolve os kits masculinos caros", () => {
@@ -116,9 +141,9 @@ describe("filterKits: catálogo real", () => {
     ).toEqual(["upscale", "mkmen"]);
   });
 
-  it("'Até R$ 100' + 'Perfumaria' é vazio", () => {
+  it("'R$ 80 a R$ 100' + 'Perfumaria' é vazio", () => {
     expect(
-      filterKits(GIFT_KITS, { budget: "up-to-100", category: "fragrance" }),
+      filterKits(GIFT_KITS, { budget: "80-to-100", category: "fragrance" }),
     ).toEqual([]);
   });
 });
