@@ -55,6 +55,7 @@
 - [x] **LP-06** → `specs/lead-capture-form` — Formulário de captura de lead com isca de conversão: react-hook-form + schema compartilhado, consentimento LGPD explícito, server action → API, estados de sucesso/erro — _dep: LP-02, LP-03_
 - [x] **LP-07** → `specs/landing-seo-polish` — SEO e polimento: `generateMetadata`, Open Graph, sitemap/robots, imagens via `next/image`, passe de performance (Lighthouse) e acessibilidade — _dep: LP-03..LP-06_
 - [x] **LP-14** → `specs/landing-visual-refinement` — Refinamento visual da landing: header fixo, marca "Lais Barbosa", fotos reais (`project-memory/UI-resources`, autorizadas pelo humano), melhoria das seções de depoimentos e contato, animações CSS — _dep: LP-07_
+- [x] **LP-15** → `specs/public-catalog-cart` — Catálogo público `/catalogo` (Natal Rosa): página enviada às clientes com filtros, escolha de cores/fragrâncias, carrinho e envio do pedido formatado para o WhatsApp da consultora; layout idêntico à referência `pagina-catalogo-referencia/`, com correção dos bugs dela; conteúdo estático em `content/` — pedido do humano em 2026-12-03 — _dep: LP-04_ — handoff 2026-12-03: QA neutra APROVADA na rodada 2 (1944 testes, lint/typecheck/build, Playwright em 320/375/1280px contra o build de produção, conteúdo e estilos iguais à referência); ADR-0029; commitado em 2026-12-03 (`b6d261f`). Pendências: E2E permanente (REL-01), decisão sobre contraste, conferir `WHATSAPP_PHONE` de produção
 
 ### Conteúdo e conformidade (humano)
 

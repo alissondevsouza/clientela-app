@@ -38,6 +38,7 @@ Sempre que uma escolha for cara de reverter ou alguém no futuro puder perguntar
 | [0026](./0026-sold-revenue-and-daily-hub-home.md) | "Vendido" como faturamento principal e home do CRM como central do dia | Aceito |
 | [0027](./0027-monthly-goals-history.md) | Meta mensal com histórico e herança (`monthly_goals`) | Aceito |
 | [0028](./0028-shared-vps-proxy.md) | Proxy único da VPS compartilhada (infra-vps); Caddy sai do compose; rede `clientela-edge` | Aceito |
+| [0029](./0029-public-catalog-whatsapp-order.md) | Catálogo público `/catalogo`: conteúdo estático, pedido só no navegador, envio pelo WhatsApp; exceção de contraste AA | Aceito |
 
 ## Template
 
