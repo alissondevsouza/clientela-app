@@ -83,6 +83,12 @@ Formato:
 - **Registrado em**: 2026-07-16 (setup do harness); atualizado 2026-07-17 (specs/crm-auth); atualizado 2026-07-20 (specs/crm-orders: telas de Pedidos — RF-07/08 — com validação manual + build até o REL-01)
 - **Plano**: criar infra Playwright no REL-01, nascendo com captura de lead + login cobertos (e venda quando existir).
 
+## Catálogo público (`/catalogo`) sem E2E permanente e com contraste abaixo do AA
+- **O quê**: (1) o fluxo do catálogo (filtrar, escolher cor, adicionar, enviar pelo WhatsApp) foi validado por scripts Playwright avulsos na QA, que não ficaram no repositório; (2) a paleta da campanha "Natal Rosa" foi mantida igual à referência e tem pares de cor abaixo do AA (ex.: branco sobre dourado 2,44:1; branco sobre rosa 4,26:1).
+- **Impacto**: regressão de UI no catálogo só aparece em teste manual; texto pequeno em dourado é difícil de ler para parte das clientes.
+- **Registrado em**: 2026-12-03 (specs/public-catalog-cart, ADR-0029)
+- **Plano**: incluir o catálogo no REL-01; o humano decide se escurece os tons (rosa, dourado e verde do botão) ou mantém. Não verificado na QA: Safari/iOS, WebView do WhatsApp, leitor de tela real e a prévia do link.
+
 ## ~~Duração da sessão duplicada em constantes independentes (api + web)~~ (resolvido)
 - **O quê**: os 30 dias da sessão viviam em constantes independentes na API e no web (maxAge do cookie).
 - **Resolvido em**: 2026-07-17 (specs/crm-layout, RF-08) — o maxAge do cookie é **derivado do `expiresAt`** retornado pela API no login (`sessionCookieMaxAgeSeconds`, fail-safe 0); constante removida do web; provado fim-a-fim na QA (`Set-Cookie … Max-Age=2591999`).

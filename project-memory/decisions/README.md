@@ -15,7 +15,7 @@ Sempre que uma escolha for cara de reverter ou alguém no futuro puder perguntar
 | [0003](./0003-vps-docker-hosting.md) | Hospedagem em VPS única com Docker Compose | Aceito |
 | [0004](./0004-typescript-toolchain.md) | Toolchain: Elysia, Drizzle, Zod, Vitest, Biome, shadcn/ui | Aceito |
 | [0005](./0005-spec-driven-harness.md) | Harness spec-driven com revisão neutra adversarial | Aceito |
-| [0006](./0006-git-human-only.md) | Operações git de escrita exclusivas do humano (GPG) | Aceito |
+| [0006](./0006-git-human-only.md) | Operações git de escrita exclusivas do humano (GPG) | Aceito (commit liberado ao agente pelo ADR-0030) |
 | [0007](./0007-postgres-18-postgresjs-driver.md) | Postgres 18 (uuidv7 nativo) + driver postgres.js | Aceito |
 | [0008](./0008-production-deploy-pattern.md) | Deploy: Compose de produção com Caddy; API sem exposição pública | Aceito (item 4 substituído pelo ADR-0010; item 3 pelo ADR-0011; o Caddy no compose, pelo ADR-0028) |
 | [0009](./0009-domain-consultoralaisbarbosa.md) | Domínio consultoralaisbarbosa.com.br (raiz + www, sem subdomínios) | Aceito (item "sem subdomínios" substituído pelo ADR-0017) |
@@ -38,6 +38,8 @@ Sempre que uma escolha for cara de reverter ou alguém no futuro puder perguntar
 | [0026](./0026-sold-revenue-and-daily-hub-home.md) | "Vendido" como faturamento principal e home do CRM como central do dia | Aceito |
 | [0027](./0027-monthly-goals-history.md) | Meta mensal com histórico e herança (`monthly_goals`) | Aceito |
 | [0028](./0028-shared-vps-proxy.md) | Proxy único da VPS compartilhada (infra-vps); Caddy sai do compose; rede `clientela-edge` | Aceito |
+| [0029](./0029-public-catalog-whatsapp-order.md) | Catálogo público `/catalogo`: conteúdo estático, pedido só no navegador, envio pelo WhatsApp; exceção de contraste AA | Aceito |
+| [0030](./0030-agents-may-commit.md) | Agente do Claude Code pode commitar na branch de trabalho (emenda o 0006) | Aceito |
 
 ## Template
 
