@@ -4,6 +4,29 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Catálogo público (LP-15): paleta da referência. Bloco `@theme` simples (não
+   inline) para as variáveis existirem em :root e poderem ser usadas em sombras
+   arbitrárias (`shadow-[0_4px_0_var(--color-catalog-sand)]`). */
+@theme {
+  --color-catalog-pink: #ffd7d8;
+  --color-catalog-blush: #fff4f2;
+  --color-catalog-olive: #434c3a;
+  --color-catalog-rose: #cf4f5e;
+  --color-catalog-gold: #c9a04a;
+  --color-catalog-gold-dark: #a8802f;
+  --color-catalog-ink: #5e6356;
+  --color-catalog-sand: #e6d3a3;
+  --color-catalog-cream: #ffe9b5;
+  --color-catalog-whatsapp: #25a05a;
+}
+
+/* Fontes do catálogo: `inline` porque as variáveis --font-cardo/--font-poppins
+   são definidas no wrapper do catálogo (não em :root). */
+@theme inline {
+  --font-catalog-serif: var(--font-cardo), serif;
+  --font-catalog-sans: var(--font-poppins), sans-serif;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
@@ -152,4 +175,11 @@
       animation-range: entry 0% cover 20%;
     }
   }
+}
+
+/* O <body> pertence ao layout raiz e não pode ser estilizado por layout
+   aninhado: o catálogo marca seu wrapper e o body herda o fundo da página
+   (inclusive no overscroll). Única regra CSS avulsa do catálogo. */
+body:has([data-catalog-root]) {
+  background-color: var(--color-catalog-blush);
 }
