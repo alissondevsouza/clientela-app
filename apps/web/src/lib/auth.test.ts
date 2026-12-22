@@ -263,7 +263,7 @@ describe("fetchSession", () => {
     );
   });
 
-  it("retorna ok:false em 401", async () => {
+  it("trata 401 como sessão inválida", async () => {
     const { fetchImpl } = stubFetch(() => new Response("", { status: 401 }));
 
     const result = await fetchSession("expired-token", {
@@ -271,10 +271,10 @@ describe("fetchSession", () => {
       apiUrl: API_URL,
     });
 
-    expect(result).toEqual({ ok: false });
+    expect(result).toEqual({ ok: false, reason: "unauthenticated" });
   });
 
-  it("retorna ok:false quando o corpo do 200 é malformado", async () => {
+  it("trata 200 com corpo fora do contrato como API indisponível", async () => {
     const { fetchImpl } = stubFetch(
       () => new Response(JSON.stringify({ id: "x" }), { status: 200 }),
     );
@@ -284,10 +284,10 @@ describe("fetchSession", () => {
       apiUrl: API_URL,
     });
 
-    expect(result).toEqual({ ok: false });
+    expect(result).toEqual({ ok: false, reason: "unavailable" });
   });
 
-  it("retorna ok:false quando a rede falha (não lança)", async () => {
+  it("trata falha de rede como API indisponível (não lança)", async () => {
     const { fetchImpl } = stubFetch(() => {
       throw new Error("network down");
     });
@@ -297,7 +297,40 @@ describe("fetchSession", () => {
       apiUrl: API_URL,
     });
 
-    expect(result).toEqual({ ok: false });
+    expect(result).toEqual({ ok: false, reason: "unavailable" });
+  });
+
+  it.each([403, 404, 429, 500, 502, 503, 504])(
+    "trata status %i como API indisponível, nunca como sessão inválida",
+    async (status) => {
+      const { fetchImpl } = stubFetch(() => new Response("", { status }));
+
+      const result = await fetchSession("session-token", {
+        fetchImpl,
+        apiUrl: API_URL,
+      });
+
+      expect(result).toEqual({ ok: false, reason: "unavailable" });
+    },
+  );
+
+  it.each([
+    [
+      "timeout",
+      () => {
+        throw new DOMException("timeout", "TimeoutError");
+      },
+    ],
+    ["200 que não é JSON", () => new Response("<html>", { status: 200 })],
+  ])("trata %s como API indisponível", async (_case, respond) => {
+    const { fetchImpl } = stubFetch(respond);
+
+    const result = await fetchSession("session-token", {
+      fetchImpl,
+      apiUrl: API_URL,
+    });
+
+    expect(result).toEqual({ ok: false, reason: "unavailable" });
   });
 });
 

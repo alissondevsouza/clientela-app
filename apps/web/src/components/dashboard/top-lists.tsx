@@ -1,14 +1,26 @@
 // Rankings do período (RF-11/RF-24): "Mais vendidos" e "Melhores clientes",
-// cada item com link para o produto/cliente. Server Component, sem estado.
+// cada item com link para o produto/cliente, e "Ver tudo" para o relatório no
+// mesmo período. Server Component, sem estado.
 
-import type { DashboardPerformance } from "@clientela/shared";
+import type {
+  DashboardPerformance,
+  ResolvedDashboardPeriod,
+} from "@clientela/shared";
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { clientHref, productHref } from "@/lib/dashboard-links";
 import { formatBRL } from "@/lib/format";
+import { clientsReportHref, productsReportHref } from "@/lib/reports-links";
 
 const TOP_PRODUCTS_TITLE = "Mais vendidos";
 const TOP_CLIENTS_TITLE = "Melhores clientes";
+const VIEW_ALL_LABEL = "Ver tudo";
 const EMPTY_TEXT = "Nenhuma venda neste período";
 const UNIT_LABEL = "un.";
 const PURCHASE_SINGULAR = "compra";
@@ -21,17 +33,37 @@ const productLine = (qty: number, soldCents: number): string =>
 const clientLine = (salesCount: number, soldCents: number): string =>
   `${salesCount} ${salesCount === SINGLE ? PURCHASE_SINGULAR : PURCHASE_PLURAL} · ${formatBRL(soldCents)}`;
 
+function ViewAllLink({ href, listTitle }: { href: string; listTitle: string }) {
+  return (
+    <CardAction>
+      <Link
+        href={href}
+        aria-label={`${VIEW_ALL_LABEL} em ${listTitle}`}
+        className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline focus-visible:underline md:my-0 md:min-h-0"
+      >
+        {VIEW_ALL_LABEL}
+        <span aria-hidden>&nbsp;→</span>
+      </Link>
+    </CardAction>
+  );
+}
+
 export type TopListsProps = {
+  period: Pick<ResolvedDashboardPeriod, "startDate" | "endDate">;
   topProducts: DashboardPerformance["topProducts"];
   topClients: DashboardPerformance["topClients"];
 };
 
-export function TopLists({ topProducts, topClients }: TopListsProps) {
+export function TopLists({ period, topProducts, topClients }: TopListsProps) {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       <Card size="sm">
         <CardHeader>
           <CardTitle>{TOP_PRODUCTS_TITLE}</CardTitle>
+          <ViewAllLink
+            href={productsReportHref(period)}
+            listTitle={TOP_PRODUCTS_TITLE}
+          />
         </CardHeader>
         <CardContent>
           {topProducts.length === 0 ? (
@@ -66,6 +98,10 @@ export function TopLists({ topProducts, topClients }: TopListsProps) {
       <Card size="sm">
         <CardHeader>
           <CardTitle>{TOP_CLIENTS_TITLE}</CardTitle>
+          <ViewAllLink
+            href={clientsReportHref(period)}
+            listTitle={TOP_CLIENTS_TITLE}
+          />
         </CardHeader>
         <CardContent>
           {topClients.length === 0 ? (

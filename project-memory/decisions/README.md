@@ -40,6 +40,8 @@ Sempre que uma escolha for cara de reverter ou alguém no futuro puder perguntar
 | [0028](./0028-shared-vps-proxy.md) | Proxy único da VPS compartilhada (infra-vps); Caddy sai do compose; rede `clientela-edge` | Aceito |
 | [0029](./0029-public-catalog-whatsapp-order.md) | Catálogo público `/catalogo`: conteúdo estático, pedido só no navegador, envio pelo WhatsApp; exceção de contraste AA | Aceito |
 | [0030](./0030-agents-may-commit.md) | Agente do Claude Code pode commitar na branch de trabalho (emenda o 0006) | Aceito |
+| [0031](./0031-reports-area-read-model.md) | Área de Relatórios: read-model próprio, período por dia, escopo Vendido reconciliado com a home | Aceito |
+| [0032](./0032-reports-xlsx-export.md) | Exportação `.xlsx` dos relatórios: `write-excel-file`, rota de download pela web, planilha como apresentação | Aceito |
 
 ## Template
 

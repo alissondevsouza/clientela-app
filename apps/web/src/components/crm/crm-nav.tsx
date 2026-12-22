@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { CRM_NAV_ITEMS, isNavItemActive } from "./nav-items";
+import {
+  CRM_MOBILE_NAV_ITEMS,
+  CRM_NAV_ITEMS,
+  isNavItemActive,
+} from "./nav-items";
 
 const NAV_ARIA_LABEL = "Navegação do CRM";
 
@@ -21,7 +25,7 @@ export function CrmMobileNav() {
     >
       {/* biome-ignore lint/a11y/noRedundantRoles: `list-style: none` faz VoiceOver/Safari remover a semântica de lista; role="list" a restaura. */}
       <ul role="list" className="flex list-none items-stretch justify-around">
-        {CRM_NAV_ITEMS.map((item) => {
+        {CRM_MOBILE_NAV_ITEMS.map((item) => {
           const active = isNavItemActive(pathname, item.href);
           const Icon = item.icon;
 
@@ -48,6 +52,7 @@ export function CrmMobileNav() {
   );
 }
 
+// Sem ícones: com eles, os 8 itens não deixam largura para a saudação.
 export function CrmDesktopNav() {
   const pathname = usePathname();
 
@@ -57,7 +62,6 @@ export function CrmDesktopNav() {
       <ul role="list" className="flex list-none items-center gap-1">
         {CRM_NAV_ITEMS.map((item) => {
           const active = isNavItemActive(pathname, item.href);
-          const Icon = item.icon;
 
           return (
             <li key={item.href}>
@@ -65,14 +69,13 @@ export function CrmDesktopNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors motion-reduce:transition-none",
+                  "block rounded-lg px-2 py-2 text-sm font-medium whitespace-nowrap transition-colors lg:px-3 motion-reduce:transition-none",
                   active
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                <Icon className="size-4" aria-hidden />
-                <span>{item.label}</span>
+                {item.label}
               </Link>
             </li>
           );

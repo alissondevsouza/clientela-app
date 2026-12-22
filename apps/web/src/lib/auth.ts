@@ -9,6 +9,7 @@ import {
 import type { FetchImpl } from "./submit-lead";
 
 const HTTP_OK = 200;
+const HTTP_UNAUTHORIZED = 401;
 
 const LOGIN_PATH = "/auth/login";
 const ME_PATH = "/auth/me";
@@ -93,9 +94,23 @@ export type LoginResult =
   | { ok: true; token: string; expiresAt: string; consultant: AuthConsultant }
   | { ok: false; message: string };
 
+// `unauthenticated` é a API negando o token; `unavailable` é não ter obtido
+// resposta confiável. Nenhum dos dois concede acesso.
 export type SessionResult =
   | { ok: true; consultant: AuthConsultant }
-  | { ok: false };
+  | { ok: false; reason: "unauthenticated" | "unavailable" };
+
+export class SessionUnavailableError extends Error {
+  constructor() {
+    super("Não foi possível confirmar a sessão");
+    this.name = "SessionUnavailableError";
+  }
+}
+
+const SESSION_UNAVAILABLE: SessionResult = {
+  ok: false,
+  reason: "unavailable",
+};
 
 const loginFailure = (message: string): LoginResult => ({ ok: false, message });
 
@@ -174,8 +189,8 @@ export const login = async (
 };
 
 // Valida a sessão contra a API (RF-09, guard do grupo `(crm)`): GET /auth/me com
-// Bearer. Qualquer falha (rede, status ≠ 200, corpo malformado) → `{ ok: false }`,
-// para o layout redirecionar a `/login` sem vazar detalhes.
+// Bearer. Só o 401 significa sessão inválida; falha de rede, outro status ou corpo
+// fora do contrato é API indisponível. Nunca lança nem vaza detalhes.
 export const fetchSession = async (
   token: string,
   { fetchImpl, apiUrl }: AuthFetchDeps,
@@ -187,23 +202,26 @@ export const fetchSession = async (
       headers: { [AUTHORIZATION_HEADER]: `Bearer ${token}` },
     });
   } catch {
-    return { ok: false };
+    return SESSION_UNAVAILABLE;
   }
 
+  if (response.status === HTTP_UNAUTHORIZED) {
+    return { ok: false, reason: "unauthenticated" };
+  }
   if (response.status !== HTTP_OK) {
-    return { ok: false };
+    return SESSION_UNAVAILABLE;
   }
 
   let payload: unknown;
   try {
     payload = await response.json();
   } catch {
-    return { ok: false };
+    return SESSION_UNAVAILABLE;
   }
 
   const parsed = authConsultantSchema.safeParse(payload);
   if (!parsed.success) {
-    return { ok: false };
+    return SESSION_UNAVAILABLE;
   }
 
   return { ok: true, consultant: parsed.data };

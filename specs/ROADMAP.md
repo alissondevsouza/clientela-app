@@ -104,9 +104,11 @@
 ## Fase 4 — Marketing e extras
 
 - [ ] **MKT-01** — Mini-campanhas: filtro de clientes + mensagem modelo para copiar — _dep: CRM-14_
-- [ ] **MKT-02** — Relatórios: produtos mais vendidos, melhores clientes, lucro por produto — _dep: CRM-07_ — o CRM-14 antecipa "top produtos" e "top clientes" por período na home; o que sobra aqui é o relatório completo (lucro por produto, listas sem limite)
+- [x] **MKT-02** → `specs/crm-reports` — Relatórios: área `/crm/reports` com Produtos (qtd, faturamento, lucro, margem), Clientes (compras, total, ticket médio, última compra) e Vendas, com período por dia, busca, ordenação e paginação; a home mantém o top 5 e ganha "Ver tudo" — _dep: CRM-07, CRM-14_ — escopo fechado com o humano em 2026-12-22 (área nova, não expandir a home); dividido em duas entregas: esta e o MKT-05 (exportação) — handoff 2026-12-22 (ADR-0031; QA APROVADO na rodada 2, 2236 testes; size L) — commitado em `ca6c285`/`df20c8d`/`c548b4e` (branch `feature/crm-reports`)
 - [-] **MKT-03** — Agenda de sessões de demonstração/análise de pele — **movido para a Fase 3 como REL-06** em 2026-08-05 (o humano priorizou; é pré-requisito da central do REL-05)
 - [ ] **MKT-04** — Metas e acompanhamento de comissão/nível Mary Kay — _dep: CRM-07_
+- [R] **MKT-05** → `specs/crm-reports-xlsx-export` — Exportação `.xlsx` dos relatórios: botão "Exportar" em cada relatório gerando a planilha com os filtros aplicados (período + busca + ordenação) — _dep: MKT-02_ — decisões do humano em 2026-12-22: formato `.xlsx` (não `.xlsm`); a exportação de clientes **pode** incluir o WhatsApp. Exige lib nova (ADR) e rota de download autenticada repassada pelo Next — handoff 2026-12-22 (ADR-0032; QA APROVADO na rodada 1, 2420 testes; size L)
+- [ ] **MKT-06** — Categoria de produto: campo no cadastro + filtro por categoria no relatório de Produtos — _dep: MKT-02_ — descoberto no MKT-02 em 2026-12-22: `products` não tem categoria, então o filtro pedido não coube naquela entrega
 
 ## Infra contínua (sem fase — quando o gatilho disparar)
 

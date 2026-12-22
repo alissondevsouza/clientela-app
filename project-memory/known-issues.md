@@ -44,6 +44,7 @@ Formato:
 - **Registrado em**: 2026-07-19 (specs/crm-dashboard)
 - **Plano**: promover a um `apps/api/src/lib/` compartilhado quando surgir a 4ª cópia ou uma mudança que precise valer para todas.
 - **Atualização 2026-09-23** (`specs/crm-home-period-and-daily-hub`): o painel passou a ter dois repositories (`dashboard-performance`, `dashboard-today`) e o antigo saiu — são **quatro cópias** (`products`, `sales`, `dashboard-performance`, `dashboard-today`). O gatilho disparou; a promoção fica como refactor próprio para não inflar o CRM-14.
+- **Atualização 2026-12-22** (`specs/crm-reports`): o destino já existe — `apps/api/src/lib/safe-integer.ts`, usado pelo módulo `reports`. As quatro cópias antigas continuam; migrá-las para o helper é o refactor pendente.
 
 ## ~~Dashboard: `date_trunc` usa TZ da sessão Postgres; label é UTC fixo~~ (resolvido)
 - **Resolvido em**: 2026-09-23 (`specs/crm-home-period-and-daily-hub`, ADR-0026) — o painel recorta todo período com bounds calculados em `APP_TIME_ZONE` a partir do relógio injetado; `date_trunc(now())` e `monthLabel` em UTC saíram junto com o `GET /dashboard/summary`. Histórico abaixo.
@@ -115,3 +116,47 @@ Formato:
 - **Impacto**: só filtros por **dia** que começam exatamente num desses dias (ex.: `soldFrom` em 04/11/2018) incluem uma hora da véspera. Bordas de mês e a invariante cartão = lista não são afetadas (os dois lados usam o mesmo helper). Vendas retroativas são gravadas ao meio-dia, longe da borda.
 - **Registrado em**: 2026-09-23 (QA rodada 1 de `specs/crm-home-period-and-daily-hub`, SUGESTÃO)
 - **Plano**: aceito por ora; corrigir o helper (e o comentário) se surgir uso de recorte de dia em datas anteriores a 2019.
+- **Atualização 2026-12-22** (`specs/crm-reports`): o gatilho foi atingido — os relatórios recortam por dia desde 2015-01-01. A limitação foi declarada na spec e aceita (impacto nulo para vendas retroativas, gravadas ao meio-dia); a correção do helper segue pendente como refactor próprio.
+
+## Regra do escopo Vendido ainda escrita em três lugares
+- **O quê**: `soldScopeConditions` (`apps/api/src/db/derived-expressions.ts`) é usado por `reports` e por `metrics`/`topProducts`/`topClients` do painel, mas a mesma regra continua reescrita na função `series` de `dashboard-performance.repository.ts` (predicado inline nas CTEs `sold`/`profit`) e em `SOLD_SCOPE_STATUSES` de `sales.service.ts` (filtro `status=sold`).
+- **Impacto**: mudar a definição de Vendido exige lembrar dos três pontos; o teste de reconciliação relatórios × painel só protege o primeiro.
+- **Registrado em**: 2026-12-22 (specs/crm-reports, RF-27)
+- **Plano**: unificar quando a regra mudar ou num refactor próprio do painel.
+
+## Escape de `LIKE` duplicado (`escapeLikeTerm` × `escapeLikePattern`)
+- **O quê**: `products.repository.ts` exporta `escapeLikeTerm`; o módulo `reports` usa `apps/api/src/lib/like-pattern.ts` (`escapeLikePattern`), com a mesma implementação. `clients.repository.ts` não escapa (BUG-001).
+- **Impacto**: baixo; divergência futura entre as cópias.
+- **Registrado em**: 2026-12-22 (specs/crm-reports)
+- **Plano**: ao corrigir o BUG-001, migrar `products` e `clients` para o helper de `lib/`.
+
+## Navegação por `next/link` perde cliques que só mudam a query string
+- **O quê**: no Next 16.2.10 (build de produção), parte dos cliques em links que só alteram a query string não navega. Os relatórios contornam com `<a href>` (ADR-0031); o seletor de período da home, que usa `next/link`, perdeu 1 clique em 96 na mesma medição. Causa raiz não isolada.
+- **Impacto**: a consultora pode precisar clicar duas vezes num atalho de período da home.
+- **Registrado em**: 2026-12-22 (specs/crm-reports, Task 3.4 e QA)
+- **Plano**: reavaliar ao atualizar o Next; se persistir, aplicar o mesmo contorno ao seletor da home.
+
+## Alvos de toque menores que 44px em telas antigas do CRM
+- **O quê**: nome da marca no cabeçalho, atalhos de período da home (36px) e alguns links da home (20px) ficam abaixo de 44px no mobile.
+- **Impacto**: toque menos confortável no celular; não bloqueia uso.
+- **Registrado em**: 2026-12-22 (specs/crm-reports, Task 3.4)
+- **Plano**: ajustar numa passada de acessibilidade da home.
+
+## O layout do CRM não protege os dados da página (render paralelo do Next)
+- **O quê**: o Next renderiza a página em paralelo ao layout `(crm)`. Quando o guard do layout redireciona para `/login` ou lança erro de sessão indisponível, o payload RSC da resposta ainda pode conter os dados que a página buscou (ex.: nomes de clientes), embora nada apareça na tela.
+- **Impacto**: nenhum vazamento hoje — toda página busca dados na API com o token do cookie, e a API valida o token em cada endpoint (default-deny, ADR-0012); só recebe dado quem tem token aceito naquele request. O risco é uma página futura renderizar dado sensível **sem** passar pela API autenticada, confiando no layout.
+- **Registrado em**: 2026-12-22 (QA rodada 2 de `specs/crm-reports`, SUGESTÃO)
+- **Plano**: regra de uso — toda página nova do CRM obtém seus dados pela API com o token; o layout é conveniência de navegação, não barreira de dados.
+
+## Exportação de relatórios: melhorias aceitas como pendência (QA do MKT-05)
+- **O quê**: (1) a planilha não declara fonte/tamanho — no LibreOffice o cabeçalho sai serifado e maior que as linhas; (2) o aviso de limite na web tem "10.000" fixo no texto em vez de formatar `REPORT_EXPORT_MAX_ROWS`; (3) a chamada da rota de download à API não tem tempo limite (os outros clients da web também não); (4) cookie de sessão com caractere ilegal em cabeçalho vira aviso de "indisponível" em vez de `/login`; (5) o aviso de erro de exportação permanece na URL depois de uma nova tentativa bem-sucedida, até a consultora mexer num filtro.
+- **Impacto**: estético ou de mensagem; nenhum compromete dado ou acesso. O item 2 fica errado se o limite mudar.
+- **Registrado em**: 2026-12-22 (specs/crm-reports-xlsx-export, SUGESTÕES da QA)
+- **Plano**: corrigir junto da próxima mudança na exportação; o item 3 pede um padrão único de timeout para todos os clients da web.
+
+## Exportação `.xlsx` não foi aberta no Excel real, no Google Planilhas nem no celular
+- **O quê**: a verificação de runtime abriu os arquivos com leitor de `.xlsx` e LibreOffice headless; os três destinos reais da consultora não foram testados.
+- **Impacto**: diferença de exibição (largura de coluna, fonte, formato de moeda) pode aparecer só nesses programas.
+- **Registrado em**: 2026-12-22 (specs/crm-reports-xlsx-export)
+- **Plano**: o humano abre um arquivo exportado no Excel/Planilhas/celular após o deploy e reporta o que destoar.
+

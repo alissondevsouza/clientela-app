@@ -40,6 +40,8 @@ import { createOrdersRepository } from "../orders/orders.repository";
 import { createOrdersService } from "../orders/orders.service";
 import { createProductsRepository } from "../products/products.repository";
 import { createProductsService } from "../products/products.service";
+import { createReportsRepository } from "../reports/reports.repository";
+import { createReportsService } from "../reports/reports.service";
 import { createSalesRepository } from "../sales/sales.repository";
 import { createSalesService } from "../sales/sales.service";
 import { createAppointmentsRepository } from "./appointments.repository";
@@ -201,6 +203,10 @@ describe("appointments — ciclo de vida e vínculo de venda (integração)", ()
       ordersService,
       dashboardService,
       appointmentsService,
+      reportsService: createReportsService({
+        repository: createReportsRepository(ctx.db),
+        clock: () => new Date(),
+      }),
     });
   };
 

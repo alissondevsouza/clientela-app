@@ -14,6 +14,8 @@ import { createOrdersRoutes } from "./modules/orders/orders.routes";
 import type { OrdersService } from "./modules/orders/orders.service";
 import { createProductsRoutes } from "./modules/products/products.routes";
 import type { ProductsService } from "./modules/products/products.service";
+import { createReportsRoutes } from "./modules/reports/reports.routes";
+import type { ReportsService } from "./modules/reports/reports.service";
 import { createSalesRoutes } from "./modules/sales/sales.routes";
 import type { SalesService } from "./modules/sales/sales.service";
 import { createAuthGuard } from "./plugins/auth-guard";
@@ -31,6 +33,7 @@ export type AppDeps = {
   ordersService: OrdersService;
   dashboardService: DashboardService;
   appointmentsService: AppointmentsService;
+  reportsService: ReportsService;
 };
 
 // Montagem do app com dependências injetadas (composition root em index.ts as
@@ -49,6 +52,7 @@ export const createApp = ({
   ordersService,
   dashboardService,
   appointmentsService,
+  reportsService,
 }: AppDeps) =>
   new Elysia()
     .use(errorHandler)
@@ -62,6 +66,7 @@ export const createApp = ({
     .use(createSalesRoutes({ service: salesService, authService }))
     .use(createOrdersRoutes({ service: ordersService, authService }))
     .use(createDashboardRoutes({ service: dashboardService, authService }))
+    .use(createReportsRoutes({ service: reportsService, authService }))
     .use(
       createAppointmentsRoutes({ service: appointmentsService, authService }),
     );

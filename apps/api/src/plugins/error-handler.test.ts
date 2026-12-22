@@ -2,6 +2,7 @@ import { Elysia } from "elysia";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { InvalidDashboardPeriodError } from "../modules/dashboard/dashboard.errors";
+import { ReportExportTooLargeError } from "../modules/reports/reports.errors";
 import { errorHandler } from "./error-handler";
 
 const SECRET_INTERNAL_DETAIL = "detalhe interno com segredo do servidor";
@@ -20,6 +21,9 @@ const buildTestApp = () =>
     })
     .get("/boom-period", () => {
       throw new InvalidDashboardPeriodError(PERIOD_ERROR_MESSAGE);
+    })
+    .get("/boom-export", () => {
+      throw new ReportExportTooLargeError(12_345, 10_000);
     });
 
 const postJson = (
@@ -108,6 +112,23 @@ describe("errorHandler", () => {
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({
       error: { code: "VALIDATION_ERROR", message: PERIOD_ERROR_MESSAGE },
+    });
+  });
+
+  it("mapeia o limite de exportação para 422 com código próprio (RF-06)", async () => {
+    const app = buildTestApp();
+
+    const response = await app.handle(
+      new Request("http://localhost/boom-export"),
+    );
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({
+      error: {
+        code: "REPORT_EXPORT_TOO_LARGE",
+        message:
+          "A exportação teria 12.345 linhas; o limite é 10.000. Reduza o período ou refine a busca.",
+      },
     });
   });
 });

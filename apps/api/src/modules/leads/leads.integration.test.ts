@@ -40,6 +40,10 @@ import {
   type ProductsRepositoryPort,
 } from "../products/products.service";
 import {
+  createReportsService,
+  type ReportsRepositoryPort,
+} from "../reports/reports.service";
+import {
   createSalesService,
   type SalesRepositoryPort,
 } from "../sales/sales.service";
@@ -184,6 +188,21 @@ const noopDashboardTodayRepository: DashboardTodayRepositoryPort = {
   },
 };
 
+const noopReportsRepository: ReportsRepositoryPort = {
+  getProductsReport: async () => {
+    throw new Error("reports não é exercitado neste teste");
+  },
+  getClientsReport: async () => {
+    throw new Error("reports não é exercitado neste teste");
+  },
+  getSalesReport: async () => {
+    throw new Error("reports não é exercitado neste teste");
+  },
+  getClientsExport: async () => {
+    throw new Error("reports não é exercitado neste teste");
+  },
+};
+
 // Appointments em memória: este arquivo só exercita `/leads` e `/health` —
 // nenhuma rota autenticada de appointments é chamada. O fake só satisfaz o
 // `createApp`.
@@ -248,6 +267,10 @@ const buildNoopAuthDeps = () => ({
   }),
   appointmentsService: createAppointmentsService({
     repository: noopAppointmentsRepository,
+    clock: () => new Date(),
+  }),
+  reportsService: createReportsService({
+    repository: noopReportsRepository,
     clock: () => new Date(),
   }),
 });

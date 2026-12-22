@@ -44,6 +44,8 @@ import { createOrdersRepository } from "../orders/orders.repository";
 import { createOrdersService } from "../orders/orders.service";
 import { createProductsRepository } from "../products/products.repository";
 import { createProductsService } from "../products/products.service";
+import { createReportsRepository } from "../reports/reports.repository";
+import { createReportsService } from "../reports/reports.service";
 import { createSalesRepository } from "../sales/sales.repository";
 import { createSalesService } from "../sales/sales.service";
 import { createDashboardService } from "./dashboard.service";
@@ -147,6 +149,10 @@ describe("GET /dashboard/performance, PUT /dashboard/goal (crm-home-period-and-d
       ordersService,
       dashboardService,
       appointmentsService,
+      reportsService: createReportsService({
+        repository: createReportsRepository(ctx.db),
+        clock: () => new Date(),
+      }),
     });
   };
 
