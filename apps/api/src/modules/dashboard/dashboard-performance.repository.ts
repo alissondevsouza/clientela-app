@@ -1,18 +1,7 @@
 import type { SaleStatus } from "@clientela/shared";
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  gte,
-  isNull,
-  lt,
-  lte,
-  ne,
-  type SQL,
-  sql,
-} from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lt, lte, sql } from "drizzle-orm";
 import type { Database } from "../../db/client";
+import { soldScopeConditions } from "../../db/derived-expressions";
 import {
   clients,
   monthlyGoals,
@@ -63,21 +52,6 @@ const toSafeInteger = (value: string | number, field: string): number => {
   }
   return parsed;
 };
-
-// Escopo "Vendido" (RF-05, Glossário): vendas da consultora, `status <>
-// 'canceled'`, `sold_at` no intervalo `[startUtc, endUtc)` já resolvido pelo
-// service (nunca CURRENT_DATE/now()/date_trunc — RF-04/ADR-0018). Array de
-// condições (não `and()` já combinado) para reusar tanto em `metrics` quanto
-// em `topProducts`/`topClients` sem repetir a lista.
-const soldScopeConditions = (
-  consultantId: string,
-  bounds: DashboardPeriodBounds,
-): SQL[] => [
-  eq(sales.consultantId, consultantId),
-  ne(sales.status, CANCELED_STATUS),
-  gte(sales.soldAt, new Date(bounds.startUtc)),
-  lt(sales.soldAt, new Date(bounds.endUtc)),
-];
 
 // Métricas de um intervalo (RF-05): Vendido/contagem/clientes distintas numa
 // query sobre `sales`; Lucro numa query separada sobre `sale_items` (evita

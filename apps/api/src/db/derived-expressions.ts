@@ -1,5 +1,6 @@
-import { type SQL, sql } from "drizzle-orm";
-import { products, receivables } from "./schema";
+import type { SaleStatus } from "@clientela/shared";
+import { eq, gte, lt, ne, type SQL, sql } from "drizzle-orm";
+import { products, receivables, sales } from "./schema";
 
 // Expressões SQL derivadas compartilhadas entre módulos (produtos, vendas e o
 // painel). Vivem em `db/` (conhecimento de schema), não em internals de um
@@ -45,3 +46,21 @@ export const receivableOverdueCondition = (todayIso: string): SQL<boolean> =>
   sql<boolean>`${receivables.dueDate} < ${todayIso}::date
     AND ${receivables.paidAt} IS NULL
     AND ${receivables.voidedAt} IS NULL`;
+
+const CANCELED_STATUS: SaleStatus = "canceled";
+
+// Intervalo `[startUtc, endUtc)` em instantes ISO, já resolvido pelo service.
+export type PeriodBounds = { startUtc: string; endUtc: string };
+
+// Escopo "Vendido": vendas da consultora, `status <> 'canceled'`, `sold_at` no
+// intervalo (nunca CURRENT_DATE/now()/date_trunc — ADR-0018). Devolve array (não
+// `and()` já combinado) para cada query compor com suas próprias condições.
+export const soldScopeConditions = (
+  consultantId: string,
+  bounds: PeriodBounds,
+): SQL[] => [
+  eq(sales.consultantId, consultantId),
+  ne(sales.status, CANCELED_STATUS),
+  gte(sales.soldAt, new Date(bounds.startUtc)),
+  lt(sales.soldAt, new Date(bounds.endUtc)),
+];

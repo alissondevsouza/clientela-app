@@ -31,6 +31,10 @@ import {
   type ProductsRepositoryPort,
 } from "./modules/products/products.service";
 import {
+  createReportsService,
+  type ReportsRepositoryPort,
+} from "./modules/reports/reports.service";
+import {
   createSalesService,
   type SalesRepositoryPort,
 } from "./modules/sales/sales.service";
@@ -161,6 +165,18 @@ const noopDashboardTodayRepository: DashboardTodayRepositoryPort = {
   },
 };
 
+const noopReportsRepository: ReportsRepositoryPort = {
+  getProductsReport: async () => {
+    throw new Error("reports não é exercitado neste teste");
+  },
+  getClientsReport: async () => {
+    throw new Error("reports não é exercitado neste teste");
+  },
+  getSalesReport: async () => {
+    throw new Error("reports não é exercitado neste teste");
+  },
+};
+
 // Appointments em memória: o único caso deste arquivo é o `/health` (rota
 // pública), que não toca appointments — o fake só satisfaz o contrato do
 // `createApp`.
@@ -236,6 +252,10 @@ const buildApp = () =>
     }),
     appointmentsService: createAppointmentsService({
       repository: noopAppointmentsRepository,
+      clock: () => new Date(),
+    }),
+    reportsService: createReportsService({
+      repository: noopReportsRepository,
       clock: () => new Date(),
     }),
   });

@@ -48,6 +48,8 @@ import { createOrdersRepository } from "../orders/orders.repository";
 import { createOrdersService } from "../orders/orders.service";
 import { createProductsRepository } from "../products/products.repository";
 import { createProductsService } from "../products/products.service";
+import { createReportsRepository } from "../reports/reports.repository";
+import { createReportsService } from "../reports/reports.service";
 import { createSalesRepository } from "./sales.repository";
 import { createSalesService } from "./sales.service";
 
@@ -160,6 +162,10 @@ describe("sales — overdue no fuso local (RF-04, Task 3.1)", () => {
       ordersService,
       dashboardService,
       appointmentsService,
+      reportsService: createReportsService({
+        repository: createReportsRepository(ctx.db),
+        clock: () => new Date(),
+      }),
     });
   };
 
@@ -431,6 +437,10 @@ describe("GET /sales — soldFrom/soldTo/status/delivery (RF-14, Task 3.2)", () 
       ordersService,
       dashboardService,
       appointmentsService,
+      reportsService: createReportsService({
+        repository: createReportsRepository(ctx.db),
+        clock: () => new Date(),
+      }),
     });
   };
 
@@ -765,6 +775,10 @@ describe("GET /receivables — overdue/paidFrom/paidTo (RF-15, Task 3.3)", () =>
       ordersService,
       dashboardService,
       appointmentsService,
+      reportsService: createReportsService({
+        repository: createReportsRepository(ctx.db),
+        clock: () => new Date(),
+      }),
     });
   };
 

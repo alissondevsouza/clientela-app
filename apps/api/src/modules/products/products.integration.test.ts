@@ -42,6 +42,8 @@ import { createLeadsRepository } from "../leads/leads.repository";
 import { createLeadsService } from "../leads/leads.service";
 import { createOrdersRepository } from "../orders/orders.repository";
 import { createOrdersService } from "../orders/orders.service";
+import { createReportsRepository } from "../reports/reports.repository";
+import { createReportsService } from "../reports/reports.service";
 import { createSalesRepository } from "../sales/sales.repository";
 import { createSalesService } from "../sales/sales.service";
 import { createProductsRepository } from "./products.repository";
@@ -244,6 +246,10 @@ describe("products (integração)", () => {
       ordersService,
       dashboardService,
       appointmentsService,
+      reportsService: createReportsService({
+        repository: createReportsRepository(ctx.db),
+        clock: () => new Date(),
+      }),
     });
   };
 

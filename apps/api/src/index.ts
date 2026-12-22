@@ -24,6 +24,8 @@ import { createOrdersRepository } from "./modules/orders/orders.repository";
 import { createOrdersService } from "./modules/orders/orders.service";
 import { createProductsRepository } from "./modules/products/products.repository";
 import { createProductsService } from "./modules/products/products.service";
+import { createReportsRepository } from "./modules/reports/reports.repository";
+import { createReportsService } from "./modules/reports/reports.service";
 import { createSalesRepository } from "./modules/sales/sales.repository";
 import { createSalesService } from "./modules/sales/sales.service";
 import {
@@ -95,6 +97,12 @@ const appointmentsService = createAppointmentsService({
   clock: () => new Date(),
 });
 
+const reportsRepository = createReportsRepository(db);
+const reportsService = createReportsService({
+  repository: reportsRepository,
+  clock: () => new Date(),
+});
+
 createApp({
   leadsService,
   rateLimiter,
@@ -106,6 +114,7 @@ createApp({
   ordersService,
   dashboardService,
   appointmentsService,
+  reportsService,
 }).listen(env.PORT, ({ hostname, port: boundPort }) => {
   console.log(`API rodando em http://${hostname}:${boundPort}`);
 });
