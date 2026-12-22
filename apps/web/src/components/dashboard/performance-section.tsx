@@ -115,6 +115,7 @@ export async function PerformanceSection({
       ) : null}
 
       <TopLists
+        period={performance.period}
         topProducts={performance.topProducts}
         topClients={performance.topClients}
       />

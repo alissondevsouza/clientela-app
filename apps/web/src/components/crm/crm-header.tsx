@@ -27,7 +27,7 @@ export function CrmHeader({ consultantName }: { consultantName: string }) {
         <CrmDesktopNav />
 
         <div className="flex min-w-0 items-center gap-3">
-          <span className="hidden truncate text-sm text-muted-foreground sm:inline">
+          <span className="hidden truncate text-sm text-muted-foreground sm:inline md:hidden lg:inline">
             {greeting(consultantName)}
           </span>
           <form action={logoutAction}>

@@ -1,6 +1,7 @@
 import { appLocalDateIso } from "@clientela/shared";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PerformanceSection } from "@/components/dashboard/performance-section";
@@ -17,9 +18,11 @@ import {
   buildDashboardPeriodHref,
   parseDashboardPeriodSearchParams,
 } from "@/lib/dashboard-period-params";
+import { reportsHref } from "@/lib/reports-links";
 
 const PAGE_TITLE = "Início";
 const LOGIN_PATH = "/login";
+const REPORTS_LABEL = "Relatórios";
 
 // Robots (noindex) é herdado do layout do grupo `(crm)` — a page só define o
 // título.
@@ -57,6 +60,15 @@ export default async function CrmHomePage({ searchParams }: CrmHomePageProps) {
       </header>
 
       <QuickActions />
+
+      {/* Fora do `Suspense`: continua acessível se o Desempenho falhar. */}
+      <Link
+        href={reportsHref()}
+        className="inline-flex min-h-11 items-center self-start text-sm font-medium text-primary hover:underline focus-visible:underline md:min-h-0"
+      >
+        {REPORTS_LABEL}
+        <span aria-hidden>&nbsp;→</span>
+      </Link>
 
       <Suspense
         key={buildDashboardPeriodHref(query)}

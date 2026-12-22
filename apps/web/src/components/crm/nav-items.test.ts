@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { CRM_NAV_ITEMS, isNavItemActive } from "./nav-items";
+import {
+  CRM_MOBILE_NAV_ITEMS,
+  CRM_NAV_ITEMS,
+  isNavItemActive,
+} from "./nav-items";
 
 const INICIO_HREF = "/crm";
 const CLIENTES_HREF = "/crm/clients";
@@ -76,5 +80,35 @@ describe("isNavItemActive", () => {
 
   it("não ativa Agenda quando a rota é de Pedidos", () => {
     expect(isNavItemActive("/crm/orders", APPOINTMENTS_HREF)).toBe(false);
+  });
+});
+
+describe("Relatórios na navegação (RF-29)", () => {
+  const REPORTS_HREF = "/crm/reports";
+
+  it("está na lista desktop", () => {
+    expect(
+      CRM_NAV_ITEMS.some(
+        (item) => item.href === REPORTS_HREF && item.label === "Relatórios",
+      ),
+    ).toBe(true);
+  });
+
+  it("não está na barra mobile, que mantém os 7 itens", () => {
+    expect(CRM_MOBILE_NAV_ITEMS.map((item) => item.label)).toEqual([
+      "Início",
+      "Clientes",
+      "Leads",
+      "Agenda",
+      "Produtos",
+      "Vendas",
+      "Pedidos",
+    ]);
+  });
+
+  it("fica ativo em qualquer rota de relatório", () => {
+    expect(isNavItemActive("/crm/reports", REPORTS_HREF)).toBe(true);
+    expect(isNavItemActive("/crm/reports/products", REPORTS_HREF)).toBe(true);
+    expect(isNavItemActive("/crm/sales", REPORTS_HREF)).toBe(false);
   });
 });
