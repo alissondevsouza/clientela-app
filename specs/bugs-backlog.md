@@ -39,3 +39,8 @@ Formato:
   - **Reproduzir**: 25 clientes cadastradas → `/crm/clients?page=99` renderiza o vazio de "primeira cliente" (QA CRM-03, runtime).
   - **Reportado em**: 2026-07-18 (QA specs/crm-clients, ALERTA)
   - **Resolvido em**: —
+- [ ] **BUG-006** — Login enviado antes da hidratação manda a senha na URL (GET)
+  - **Esperado**: o formulário de login nunca envia credenciais por GET: `method="post"` explícito no `<form>` (ou botão desabilitado até hidratar), de modo que um clique antes do JavaScript carregar não coloque e-mail/senha na query string (histórico do navegador, logs de proxy).
+  - **Reproduzir**: abrir `/login` em conexão lenta, preencher e clicar em "Entrar" antes de a página hidratar ⇒ a URL passa a conter os campos do formulário (observado na verificação de runtime de `specs/crm-reports`, 2026-12-22; `apps/web/src/components/auth/login-form.tsx`).
+  - **Reportado em**: 2026-12-22 (specs/crm-reports, Task 3.4) — **segurança**
+  - **Resolvido em**: —

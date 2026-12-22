@@ -11,6 +11,18 @@ Formato:
 
 ---
 
+## 2026-12-22 — `next/link` perde cliques quando só a query string muda; e `error.tsx` não cobre o layout do próprio segmento
+
+Três armadilhas do Next 16 vistas nos relatórios (MKT-02). (1) Em build de produção, links `next/link` que só alteram a query string da mesma rota deixaram de navegar em ~10% dos cliques (medido com Chrome headless, 11–15 em ~100); tirar `key` do formulário e desligar prefetch não resolveu, `<a href>` zerou. Tela de filtros dirigida por URL: use `<a href>` e meça com cliques repetidos, não com um clique só. (2) Erro lançado num `layout.tsx` **não** é capturado pelo `error.tsx` do mesmo segmento — precisa de um boundary no segmento pai (`app/error.tsx`). E `reset()` não rebusca dados de Server Component: para "Tentar novamente" funcionar depois que a API volta, use `unstable_retry()`. (3) `loading.tsx` usa streaming: o conteúdo chega em `<div hidden>` e um script o revela — "funciona sem JavaScript" não é verificável numa rota com `loading.tsx`; especifique "links e formulário GET nativos" e verifique pelo HTML/URL.
+
+## 2026-12-22 — Recarregar o layout expõe o que o guard faz com falha de rede
+
+`fetchSession` tratava qualquer falha (rede, 5xx) como sessão inválida e o layout redirecionava para `/login`. Com navegação por cliente isso ficava escondido (o layout não reexecuta); ao trocar para `<a href>`, cada clique com a API fora do ar deslogava visualmente a consultora. Guard de sessão deve distinguir 401 (redireciona) de indisponível (erro com retry) — e a QA de qualquer tela precisa incluir "API fora do ar + clique", não só "API fora do ar + carga inicial".
+
+## 2026-12-22 — `ESCAPE '\'` num template literal vira `ESCAPE ''`
+
+Num template `sql` do Drizzle (template literal TS), escrever `ESCAPE '\'` com uma barra só gera `ESCAPE ''`, que **desliga** o escape do `LIKE`. A barra invertida já é o escape padrão do Postgres: escape o termo (`\`, `%`, `_`) e passe-o como parâmetro ao `ilike()`, sem cláusula `ESCAPE`. Prove com teste de integração usando `%` e `_` literais.
+
 ## 2026-12-03 — Portar HTML/CSS avulso para Tailwind v4: o preflight e o portal do Dialog mudam o visual sem dar erro
 
 Três armadilhas ao reproduzir uma página de referência (LP-15, `/catalogo`): (1) o preflight zera `font-weight` de `h1`–`h3`/`b`, põe `line-height: 1.5` no `html` e tira margens e `list-style` — o que a referência herdava do navegador precisa ser reposto por utilitário, e só a comparação de **estilo computado** (Playwright, referência por `file://`) pega; (2) o `Dialog.Portal` do Base UI monta em `document.body`, fora do wrapper da rota — fonte e cor definidas no layout do route group não chegam ao popup, aplique no próprio `Popup`; (3) `aspect-ratio` no contêiner + `height: 100%` na imagem é só um **mínimo**: foto mais alta faz o card crescer. Trocar por `absolute inset-0` "arruma" a altura e corta a foto. Também: `shadow-[…]` do Tailwind prepende sombras nulas (use `[box-shadow:…]` se o valor computado importa), e um layout aninhado não estiliza o `<body>` (use `body:has([data-…])`).

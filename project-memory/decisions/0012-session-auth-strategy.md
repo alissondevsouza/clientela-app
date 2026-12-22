@@ -2,6 +2,7 @@
 
 - **Status**: Aceito
 - **Data**: 2026-07-17
+- **Emendado por**: [ADR-0031](./0031-reports-area-read-model.md) (item 8 — o guard web só redireciona para `/login` em 401; API indisponível vira tela de erro com retry)
 
 ## Contexto
 

@@ -40,7 +40,8 @@ O que gera recompra: lembrar de falar com a cliente certa na hora certa.
 ## Fase 4 — Marketing e extras (conforme necessidade)
 
 - [ ] Mini-campanhas: filtrar clientes (ex.: compraram skincare, não compram há 60 dias) + mensagem modelo para copiar/enviar.
-- [ ] Relatórios: produtos mais vendidos, melhores clientes, lucro por produto.
+- [x] Relatórios (MKT-02, ADR-0031): área `/crm/reports` com Produtos (qtd, faturamento, lucro, margem), Clientes (compras, total, ticket médio, última compra) e Vendas, com período por dia, busca, ordenação e paginação; a home mantém o top 5 com "Ver tudo".
+- [ ] Exportação `.xlsx` dos relatórios (MKT-05) e categoria de produto com filtro (MKT-06).
 - [ ] Agenda de sessões de demonstração/análise de pele.
 - [ ] Metas e acompanhamento de comissão/nível na Mary Kay.
 
