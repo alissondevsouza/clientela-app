@@ -13,6 +13,7 @@ import { clientHref } from "@/lib/dashboard-links";
 import { loadWebEnv } from "@/lib/env";
 import { formatBRL, formatLocalDateBr } from "@/lib/format";
 import { getClientsReport } from "@/lib/reports-api";
+import { reportExportNotice } from "@/lib/reports-export";
 import { formatOptionalBRL, unlinkedSalesNote } from "@/lib/reports-format";
 import {
   CLIENTS_REPORT_CONFIG,
@@ -75,9 +76,10 @@ export default async function CrmClientsReportPage({
   searchParams,
 }: CrmClientsReportPageProps) {
   const todayIso = appLocalDateIso(new Date().toISOString());
+  const rawSearchParams = await searchParams;
   const params = parseReportSearchParams(
     CLIENTS_REPORT_CONFIG,
-    await searchParams,
+    rawSearchParams,
     todayIso,
   );
 
@@ -108,6 +110,7 @@ export default async function CrmClientsReportPage({
       rowKey={(row) => row.clientId}
       total={total}
       perPage={perPage}
+      exportNotice={reportExportNotice(rawSearchParams)}
       note={unlinkedSalesNote(summary.unlinked)}
       summary={[
         { label: "Clientes", value: String(summary.clientsCount) },

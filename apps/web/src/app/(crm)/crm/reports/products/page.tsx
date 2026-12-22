@@ -12,6 +12,7 @@ import { SESSION_COOKIE_NAME } from "@/lib/auth";
 import { loadWebEnv } from "@/lib/env";
 import { formatBRL } from "@/lib/format";
 import { getProductsReport } from "@/lib/reports-api";
+import { reportExportNotice } from "@/lib/reports-export";
 import {
   formatMarginBps,
   isNegativeAmount,
@@ -82,9 +83,10 @@ export default async function CrmProductsReportPage({
   searchParams,
 }: CrmProductsReportPageProps) {
   const todayIso = appLocalDateIso(new Date().toISOString());
+  const rawSearchParams = await searchParams;
   const params = parseReportSearchParams(
     PRODUCTS_REPORT_CONFIG,
-    await searchParams,
+    rawSearchParams,
     todayIso,
   );
 
@@ -115,6 +117,7 @@ export default async function CrmProductsReportPage({
       rowKey={(row) => row.productId ?? row.name}
       total={total}
       perPage={perPage}
+      exportNotice={reportExportNotice(rawSearchParams)}
       summary={[
         { label: "Produtos", value: String(summary.productsCount) },
         { label: "Unidades", value: String(summary.qty) },

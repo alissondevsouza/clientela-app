@@ -14,6 +14,7 @@ import { saleHref } from "@/lib/dashboard-links";
 import { loadWebEnv } from "@/lib/env";
 import { formatBRL, formatLocalDateBr } from "@/lib/format";
 import { getSalesReport } from "@/lib/reports-api";
+import { reportExportNotice } from "@/lib/reports-export";
 import {
   formatMarginBps,
   formatOptionalBRL,
@@ -87,9 +88,10 @@ export default async function CrmSalesReportPage({
   searchParams,
 }: CrmSalesReportPageProps) {
   const todayIso = appLocalDateIso(new Date().toISOString());
+  const rawSearchParams = await searchParams;
   const params = parseReportSearchParams(
     SALES_REPORT_CONFIG,
-    await searchParams,
+    rawSearchParams,
     todayIso,
   );
 
@@ -120,6 +122,7 @@ export default async function CrmSalesReportPage({
       rowKey={(row) => row.saleId}
       total={total}
       perPage={perPage}
+      exportNotice={reportExportNotice(rawSearchParams)}
       summary={[
         { label: "Vendas", value: String(summary.salesCount) },
         { label: "Vendido", value: formatBRL(summary.soldCents) },
