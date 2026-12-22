@@ -148,3 +148,15 @@ Formato:
 - **Registrado em**: 2026-12-22 (QA rodada 2 de `specs/crm-reports`, SUGESTÃO)
 - **Plano**: regra de uso — toda página nova do CRM obtém seus dados pela API com o token; o layout é conveniência de navegação, não barreira de dados.
 
+## Exportação de relatórios: melhorias aceitas como pendência (QA do MKT-05)
+- **O quê**: (1) a planilha não declara fonte/tamanho — no LibreOffice o cabeçalho sai serifado e maior que as linhas; (2) o aviso de limite na web tem "10.000" fixo no texto em vez de formatar `REPORT_EXPORT_MAX_ROWS`; (3) a chamada da rota de download à API não tem tempo limite (os outros clients da web também não); (4) cookie de sessão com caractere ilegal em cabeçalho vira aviso de "indisponível" em vez de `/login`; (5) o aviso de erro de exportação permanece na URL depois de uma nova tentativa bem-sucedida, até a consultora mexer num filtro.
+- **Impacto**: estético ou de mensagem; nenhum compromete dado ou acesso. O item 2 fica errado se o limite mudar.
+- **Registrado em**: 2026-12-22 (specs/crm-reports-xlsx-export, SUGESTÕES da QA)
+- **Plano**: corrigir junto da próxima mudança na exportação; o item 3 pede um padrão único de timeout para todos os clients da web.
+
+## Exportação `.xlsx` não foi aberta no Excel real, no Google Planilhas nem no celular
+- **O quê**: a verificação de runtime abriu os arquivos com leitor de `.xlsx` e LibreOffice headless; os três destinos reais da consultora não foram testados.
+- **Impacto**: diferença de exibição (largura de coluna, fonte, formato de moeda) pode aparecer só nesses programas.
+- **Registrado em**: 2026-12-22 (specs/crm-reports-xlsx-export)
+- **Plano**: o humano abre um arquivo exportado no Excel/Planilhas/celular após o deploy e reporta o que destoar.
+

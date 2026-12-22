@@ -11,6 +11,14 @@ Formato:
 
 ---
 
+## 2026-12-22 — `NextResponse.redirect(new URL(..., request.url))` aponta para `0.0.0.0` no build standalone
+
+Em Route Handler, o Next monta `request.url`/`request.nextUrl` com o hostname em que o servidor **escuta**, não com o `Host` da requisição. No Dockerfile da web isso é `HOSTNAME=0.0.0.0`: um redirect absoluto vira `https://0.0.0.0:3000/login` em produção — e com `next start` local vira `localhost`, então o teste local passa. Em Route Handler, redirecione sempre com caminho relativo (`new Response(null, { status: 303, headers: { Location: "/..." } })` ou `redirect()` de `next/navigation`) e verifique no standalone com `HOSTNAME=0.0.0.0` e um cabeçalho `Host` diferente. Também: Route Handler **não** passa pelo layout do segmento — o guard de sessão do layout não o protege.
+
+## 2026-12-22 — Testar `.xlsx`: o leitor não vê formato, e dependência transitiva não é importável
+
+`read-excel-file` devolve só valores (e apara espaços nas pontas): formato numérico, negrito e largura de coluna só se provam inspecionando o XML interno (`xl/styles.xml`, `<cols>`, ausência de `<f>`) — para isso `fflate` como devDependency, porque o `node_modules` isolado do Bun não expõe dependência transitiva ao workspace. O LibreOffice headless (`soffice --headless --convert-to`) fecha a conferência visual, mas não acusa coluna estreita (`###`) como o Excel. `write-excel-file` já neutraliza o padrão `_xHHHH_` e remove caracteres inválidos em XML — não escape de novo.
+
 ## 2026-12-22 — `next/link` perde cliques quando só a query string muda; e `error.tsx` não cobre o layout do próprio segmento
 
 Três armadilhas do Next 16 vistas nos relatórios (MKT-02). (1) Em build de produção, links `next/link` que só alteram a query string da mesma rota deixaram de navegar em ~10% dos cliques (medido com Chrome headless, 11–15 em ~100); tirar `key` do formulário e desligar prefetch não resolveu, `<a href>` zerou. Tela de filtros dirigida por URL: use `<a href>` e meça com cliques repetidos, não com um clique só. (2) Erro lançado num `layout.tsx` **não** é capturado pelo `error.tsx` do mesmo segmento — precisa de um boundary no segmento pai (`app/error.tsx`). E `reset()` não rebusca dados de Server Component: para "Tentar novamente" funcionar depois que a API volta, use `unstable_retry()`. (3) `loading.tsx` usa streaming: o conteúdo chega em `<div hidden>` e um script o revela — "funciona sem JavaScript" não é verificável numa rota com `loading.tsx`; especifique "links e formulário GET nativos" e verifique pelo HTML/URL.
