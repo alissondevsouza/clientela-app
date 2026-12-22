@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  clientsReportExportQuerySchema,
   clientsReportQuerySchema,
   clientsReportSortValues,
+  isReportExportFilename,
+  productsReportExportQuerySchema,
   productsReportQuerySchema,
   productsReportSortValues,
+  REPORT_EXPORT_MAX_ROWS,
+  REPORT_EXPORT_TOO_LARGE_CODE,
+  reportExportFilename,
+  reportKindValues,
   resolveReportPeriod,
+  salesReportExportQuerySchema,
   salesReportQuerySchema,
   salesReportSortValues,
 } from "./reports";
@@ -13,6 +21,7 @@ const reports = [
   {
     name: "produtos",
     schema: productsReportQuerySchema,
+    exportSchema: productsReportExportQuerySchema,
     sortValues: productsReportSortValues,
     defaultSort: "qty",
     foreignSort: "clientName",
@@ -20,6 +29,7 @@ const reports = [
   {
     name: "clientes",
     schema: clientsReportQuerySchema,
+    exportSchema: clientsReportExportQuerySchema,
     sortValues: clientsReportSortValues,
     defaultSort: "soldCents",
     foreignSort: "qty",
@@ -27,6 +37,7 @@ const reports = [
   {
     name: "vendas",
     schema: salesReportQuerySchema,
+    exportSchema: salesReportExportQuerySchema,
     sortValues: salesReportSortValues,
     defaultSort: "soldAt",
     foreignSort: "lastSoldAt",
@@ -151,6 +162,110 @@ describe.each(reports)("query do relatório de $name", (report) => {
     ["perPage", "O limite por página deve ser um número inteiro"],
   ])("responde em pt-BR a %s repetido na URL", (key, message) => {
     expect(messagesOf({ [key]: ["a", "b"] })).toEqual([message]);
+  });
+});
+
+describe.each(reports)("query da exportação de $name", (report) => {
+  const issuesOf = (schema: typeof report.exportSchema, input: unknown) => {
+    const result = schema.safeParse(input);
+    return result.success
+      ? []
+      : result.error.issues.map(({ path, message }) => ({ path, message }));
+  };
+
+  it("aceita query vazia com os defaults do relatório, sem paginação", () => {
+    expect(report.exportSchema.parse({})).toEqual({
+      sort: report.defaultSort,
+      order: "desc",
+    });
+  });
+
+  it("interpreta os filtros como o relatório", () => {
+    const input = {
+      from: "2026-12-01",
+      to: "2026-12-22",
+      search: "  batom  ",
+      sort: report.sortValues[1],
+      order: "asc",
+    };
+    const { page, perPage, ...filters } = report.schema.parse(input);
+    expect(report.exportSchema.parse(input)).toEqual(filters);
+  });
+
+  it.each([
+    { from: "22/12/2026" },
+    { to: "2026-02-30" },
+    { from: "2014-12-31" },
+    { to: "2100-01-01" },
+    { from: "2026-12-22", to: "2026-12-21" },
+    { sort: report.foreignSort },
+    { order: "up" },
+    { search: "a".repeat(101) },
+    { search: "bat\nom" },
+    { from: ["a", "b"] },
+    { to: ["a", "b"] },
+    { search: ["a", "b"] },
+    { sort: ["a", "b"] },
+    { order: ["a", "b"] },
+  ])("rejeita como o relatório: %j", (input) => {
+    const reportResult = report.schema.safeParse(input);
+    const expected = reportResult.error?.issues.map(({ path, message }) => ({
+      path,
+      message,
+    }));
+    expect(expected).toHaveLength(1);
+    expect(issuesOf(report.exportSchema, input)).toEqual(expected);
+  });
+
+  it.each([
+    { page: "2", perPage: "100" },
+    { page: "0", perPage: "101" },
+    { page: "abc" },
+    { page: ["1", "2"], perPage: ["a", "b"] },
+  ])("ignora paginação sem erro: %j", (input) => {
+    expect(report.exportSchema.parse(input)).toEqual({
+      sort: report.defaultSort,
+      order: "desc",
+    });
+  });
+});
+
+describe("contrato da exportação", () => {
+  const period = { from: "2026-12-01", to: "2026-12-22" };
+
+  it.each([
+    ["products", "relatorio-produtos_2026-12-01_a_2026-12-22.xlsx"],
+    ["clients", "relatorio-clientes_2026-12-01_a_2026-12-22.xlsx"],
+    ["sales", "relatorio-vendas_2026-12-01_a_2026-12-22.xlsx"],
+  ] as const)("nomeia o arquivo de %s", (kind, filename) => {
+    expect(reportExportFilename(kind, period)).toBe(filename);
+  });
+
+  it("gera nomes ASCII restritos e reconhecidos pelo validador", () => {
+    for (const kind of reportKindValues) {
+      const filename = reportExportFilename(kind, period);
+      expect(filename).toMatch(/^[a-z0-9_.-]+$/);
+      expect(isReportExportFilename(filename)).toBe(true);
+    }
+  });
+
+  it.each([
+    "",
+    "relatorio-estoque_2026-12-01_a_2026-12-22.xlsx",
+    "relatorio-vendas_2026-12-01.xlsx",
+    "relatorio-vendas_2026-12-01_a_2026-12-22.xlsm",
+    "relatorio-vendas_2026-12-01_a_2026-12-22.xlsx.exe",
+    "../relatorio-vendas_2026-12-01_a_2026-12-22.xlsx",
+    "relatorio-vendas_maria_2026-12-01_a_2026-12-22.xlsx",
+    'relatorio-vendas_2026-12-01_a_2026-12-22.xlsx"; x="y',
+    "relatorio-vendas_2026-12-01_a_2026-12-22.xlsx\n",
+  ])("não reconhece o nome %j", (filename) => {
+    expect(isReportExportFilename(filename)).toBe(false);
+  });
+
+  it("fixa o limite de linhas e o código de erro", () => {
+    expect(REPORT_EXPORT_MAX_ROWS).toBe(10_000);
+    expect(REPORT_EXPORT_TOO_LARGE_CODE).toBe("REPORT_EXPORT_TOO_LARGE");
   });
 });
 

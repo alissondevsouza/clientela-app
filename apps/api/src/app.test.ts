@@ -175,6 +175,9 @@ const noopReportsRepository: ReportsRepositoryPort = {
   getSalesReport: async () => {
     throw new Error("reports não é exercitado neste teste");
   },
+  getClientsExport: async () => {
+    throw new Error("reports não é exercitado neste teste");
+  },
 };
 
 // Appointments em memória: o único caso deste arquivo é o `/health` (rota

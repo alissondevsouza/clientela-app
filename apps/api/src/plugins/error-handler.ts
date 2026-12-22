@@ -1,4 +1,4 @@
-import type { ApiError } from "@clientela/shared";
+import { type ApiError, REPORT_EXPORT_TOO_LARGE_CODE } from "@clientela/shared";
 import { Elysia } from "elysia";
 import {
   AppointmentNotFoundError,
@@ -26,6 +26,7 @@ import {
   ProductNotFoundError,
   ProductReservedError,
 } from "../modules/products/products.errors";
+import { ReportExportTooLargeError } from "../modules/reports/reports.errors";
 import {
   InsufficientStockError,
   InvalidSaleClientError,
@@ -281,6 +282,11 @@ export const errorHandler = new Elysia({ name: "error-handler" }).onError(
     if (error instanceof InvalidDashboardPeriodError) {
       set.status = HTTP_UNPROCESSABLE_ENTITY;
       return buildError(ERROR_CODE.validation, error.message);
+    }
+
+    if (error instanceof ReportExportTooLargeError) {
+      set.status = HTTP_UNPROCESSABLE_ENTITY;
+      return buildError(REPORT_EXPORT_TOO_LARGE_CODE, error.message);
     }
 
     set.status = HTTP_INTERNAL_ERROR;

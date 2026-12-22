@@ -1,16 +1,22 @@
 import {
+  clientsReportExportQuerySchema,
   clientsReportQuerySchema,
   clientsReportSchema,
+  productsReportExportQuerySchema,
   productsReportQuerySchema,
   productsReportSchema,
+  salesReportExportQuerySchema,
   salesReportQuerySchema,
   salesReportSchema,
 } from "@clientela/shared";
+import readXlsxFile from "read-excel-file/node";
 import { describe, expect, it } from "vitest";
+import { ReportExportTooLargeError } from "./reports.errors";
 import {
   type ClientsReportData,
   createReportsService,
   type ProductsReportData,
+  type ReportExportFile,
   type ReportsRepositoryPort,
   type SalesReportData,
 } from "./reports.service";
@@ -87,7 +93,10 @@ const SALES_DATA: SalesReportData = {
 
 type Call = { consultantId: string; params: unknown };
 
-const buildService = (now: Date = LATE_NIGHT_SAO_PAULO) => {
+const buildService = (
+  now: Date = LATE_NIGHT_SAO_PAULO,
+  exportMaxRows?: number,
+) => {
   const calls: Call[] = [];
   const record = <Data>(data: Data) => {
     return async (consultantId: string, params: unknown): Promise<Data> => {
@@ -99,8 +108,19 @@ const buildService = (now: Date = LATE_NIGHT_SAO_PAULO) => {
     getProductsReport: record(PRODUCTS_DATA),
     getClientsReport: record(CLIENTS_DATA),
     getSalesReport: record(SALES_DATA),
+    getClientsExport: record({
+      summary: CLIENTS_DATA.summary,
+      data: CLIENTS_DATA.data.map((row) => ({
+        ...row,
+        whatsapp: "011987654321",
+      })),
+    }),
   };
-  const service = createReportsService({ repository, clock: () => now });
+  const service = createReportsService({
+    repository,
+    clock: () => now,
+    ...(exportMaxRows === undefined ? {} : { exportMaxRows }),
+  });
   return { service, calls };
 };
 
@@ -230,5 +250,96 @@ describe("reports service — repository e resposta (RF-06)", () => {
       perPage: 20,
       total: 5,
     });
+  });
+});
+
+// Cada caso: método de exportação, total do conjunto no fake e nome esperado.
+const EXPORTS = [
+  {
+    kind: "produtos",
+    total: PRODUCTS_DATA.summary.productsCount,
+    run: (service: ReturnType<typeof buildService>["service"], raw: object) =>
+      service.exportProductsReport(
+        CONSULTANT_ID,
+        productsReportExportQuerySchema.parse(raw),
+      ),
+  },
+  {
+    kind: "clientes",
+    total: CLIENTS_DATA.summary.clientsCount,
+    run: (service: ReturnType<typeof buildService>["service"], raw: object) =>
+      service.exportClientsReport(
+        CONSULTANT_ID,
+        clientsReportExportQuerySchema.parse(raw),
+      ),
+  },
+  {
+    kind: "vendas",
+    total: SALES_DATA.summary.salesCount,
+    run: (service: ReturnType<typeof buildService>["service"], raw: object) =>
+      service.exportSalesReport(
+        CONSULTANT_ID,
+        salesReportExportQuerySchema.parse(raw),
+      ),
+  },
+];
+
+const readSheets = (file: ReportExportFile) =>
+  readXlsxFile(Buffer.from(file.content));
+
+describe.each(EXPORTS)(
+  "reports service — exportação de $kind (RF-04..RF-06)",
+  ({ kind, total, run }) => {
+    it("com o total igual ao limite gera o arquivo, pedindo do início até o limite", async () => {
+      const { service, calls } = buildService(LATE_NIGHT_SAO_PAULO, total);
+
+      const file = await run(service, {});
+
+      expect(await readSheets(file)).toHaveLength(2);
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.consultantId).toBe(CONSULTANT_ID);
+      expect(calls[0]?.params).toMatchObject({ limit: total, offset: 0 });
+    });
+
+    it("com uma linha acima do limite não gera arquivo e informa os dois números", async () => {
+      const { service } = buildService(LATE_NIGHT_SAO_PAULO, total - 1);
+
+      const failure = run(service, {});
+
+      await expect(failure).rejects.toBeInstanceOf(ReportExportTooLargeError);
+      await expect(failure).rejects.toMatchObject({
+        total,
+        max: total - 1,
+        message: `A exportação teria ${total} linhas; o limite é ${total - 1}. Reduza o período ou refine a busca.`,
+      });
+    });
+
+    it("sem from/to usa o hoje local no nome e a geração no relógio injetado", async () => {
+      const { service, calls } = buildService();
+
+      const file = await run(service, { search: "maria" });
+
+      expect(file.filename).toBe(
+        `relatorio-${kind}_2015-01-01_a_2026-12-22.xlsx`,
+      );
+      expect(calls[0]?.params).toMatchObject({
+        search: "maria",
+        limit: 10_000,
+        bounds: { endUtc: "2026-12-23T03:00:00.000Z" },
+      });
+      const summarySheet = (await readSheets(file))[1];
+      expect(summarySheet?.data).toContainEqual([
+        "Gerado em",
+        "22/12/2026 23:30",
+      ]);
+    });
+  },
+);
+
+describe("ReportExportTooLargeError", () => {
+  it("formata os números em pt-BR", () => {
+    expect(new ReportExportTooLargeError(12_345, 10_000).message).toBe(
+      "A exportação teria 12.345 linhas; o limite é 10.000. Reduza o período ou refine a busca.",
+    );
   });
 });

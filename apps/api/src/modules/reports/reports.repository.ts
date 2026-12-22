@@ -22,6 +22,7 @@ import { clients, products, saleItems, sales } from "../../db/schema";
 import { escapeLikePattern } from "../../lib/like-pattern";
 import { toSafeInteger } from "../../lib/safe-integer";
 import type {
+  ClientsExportData,
   ClientsReportData,
   ProductsReportData,
   ReportQueryParams,
@@ -188,8 +189,13 @@ const queryClientsReport = async (
     limit,
     offset,
   }: ReportQueryParams<ClientsReportSort>,
-): Promise<ClientsReportData> => {
+  { includeWhatsapp }: { includeWhatsapp: boolean },
+): Promise<ClientsExportData> => {
   const scope = soldScopeConditions(consultantId, bounds);
+  // Fora da exportação o dado pessoal nem sai da tabela (RF-11).
+  const whatsappExpression = includeWhatsapp
+    ? sql<string>`${clients.whatsapp}`
+    : sql<string>`''`;
 
   // O INNER JOIN deixa de fora a venda sem cliente vinculada (RF-15). A busca
   // pode ir no WHERE: o nome atual é o mesmo em todas as linhas do grupo.
@@ -197,6 +203,7 @@ const queryClientsReport = async (
     .select({
       clientId: clients.id,
       name: clients.name,
+      whatsapp: whatsappExpression.as("contact_whatsapp"),
       salesCount: sql<string>`COUNT(*)`.as("sales_count"),
       soldCents: sql<string>`SUM(${sales.totalCents})`.as("sold_cents"),
       // Agregado cru volta como texto do Postgres: o decoder da coluna o
@@ -233,6 +240,7 @@ const queryClientsReport = async (
     .select({
       clientId: grouped.clientId,
       name: grouped.name,
+      whatsapp: grouped.whatsapp,
       salesCount: grouped.salesCount,
       soldCents: grouped.soldCents,
       avgTicketCents: avgTicketCentsExpression(
@@ -291,6 +299,7 @@ const queryClientsReport = async (
     data: rows.map((row) => ({
       clientId: row.clientId,
       name: row.name,
+      whatsapp: row.whatsapp,
       salesCount: toSafeInteger(row.salesCount, "salesCount"),
       soldCents: toSafeInteger(row.soldCents, "soldCents"),
       // Todo grupo tem ao menos uma venda: a média nunca é NULL na linha.
@@ -299,6 +308,14 @@ const queryClientsReport = async (
     })),
   };
 };
+
+const withoutWhatsapp = ({
+  summary,
+  data,
+}: ClientsExportData): ClientsReportData => ({
+  summary,
+  data: data.map(({ whatsapp: _whatsapp, ...row }) => row),
+});
 
 const toReportStatus = (status: SaleStatus): SalesReportStatus => {
   if (status === "canceled") {
@@ -435,8 +452,18 @@ export const createReportsRepository = (
   return {
     getProductsReport: (consultantId, params) =>
       readSnapshot((tx) => queryProductsReport(tx, consultantId, params)),
-    getClientsReport: (consultantId, params) =>
-      readSnapshot((tx) => queryClientsReport(tx, consultantId, params)),
+    getClientsReport: async (consultantId, params) =>
+      withoutWhatsapp(
+        await readSnapshot((tx) =>
+          queryClientsReport(tx, consultantId, params, {
+            includeWhatsapp: false,
+          }),
+        ),
+      ),
+    getClientsExport: (consultantId, params) =>
+      readSnapshot((tx) =>
+        queryClientsReport(tx, consultantId, params, { includeWhatsapp: true }),
+      ),
     getSalesReport: (consultantId, params) =>
       readSnapshot((tx) => querySalesReport(tx, consultantId, params)),
   };
